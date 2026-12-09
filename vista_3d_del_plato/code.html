@@ -1,0 +1,316 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vista 3D del Plato — Cafetería La Alegría</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'ivory-cream': '#FAF6F0',
+        'pure-white': '#FFFFFF',
+        'espresso-ink': '#231F1E',
+        'roasted-coffee': '#6F4E37',
+        'warm-amber': '#D97706',
+        'light-primary': '#6F4E37',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFEDE4',
+        'light-on-primary-container': '#2D1604',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDCC3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#24434B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C8E8F3',
+        'light-on-tertiary-container': '#001F27',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF6F0',
+        'light-on-background': '#231F1E',
+        'light-surface': '#FAF6F0',
+        'light-on-surface': '#231F1E',
+        'light-surface-variant': '#F1DFD6',
+        'light-on-surface-variant': '#50453E',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F0EA',
+        'light-surface-container': '#EBE8E2',
+        'light-surface-container-high': '#E6E2DC',
+        'light-outline': '#82746D',
+        'light-outline-variant': '#D4C3BA',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F4F0EA',
+        'dark-primary': '#EABDA0',
+        'dark-on-primary': '#452A16',
+        'dark-primary-container': '#6F4E37',
+        'dark-on-primary-container': '#FFEDE4',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#904D00',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#ACCCD6',
+        'dark-on-tertiary': '#15343D',
+        'dark-tertiary-container': '#24434B',
+        'dark-on-tertiary-container': '#C8E8F3',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#141310',
+        'dark-on-background': '#E6E2DC',
+        'dark-surface': '#141310',
+        'dark-on-surface': '#E6E2DC',
+        'dark-surface-variant': '#50453E',
+        'dark-on-surface-variant': '#D4C3BA',
+        'dark-surface-container-lowest': '#0F0E0B',
+        'dark-surface-container-low': '#1C1C18',
+        'dark-surface-container': '#20201C',
+        'dark-surface-container-high': '#2B2A26',
+        'dark-outline': '#9C8E86',
+        'dark-outline-variant': '#50453E',
+        'dark-inverse-surface': '#E6E2DC',
+        'dark-inverse-on-surface': '#31302D',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;family=Poppins:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface-container-lowest flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Modal Bar -->
+    <header class="px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-label-sm">Vista 3D · 360°</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div role="group" aria-label="Idioma" class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant p-0.5">
+          <button id="m-es" type="button" onclick="setModalLang(&#39;es&#39;)" class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-label-sm">ES</button>
+          <button id="m-en" type="button" onclick="setModalLang(&#39;en&#39;)" class="px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant font-body text-label-sm">EN</button>
+        </div>
+        <button type="button" aria-label="Cerrar modal 3D" class="w-10 h-10 rounded-full bg-light-surface-container-low text-light-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3D Interactive Stage & Details -->
+    <main class="px-page-margin py-gutter-lg flex flex-col gap-gutter-lg flex-1">
+
+      <!-- 3D Touch Viewer -->
+      <section aria-label="Visor 3D interactivo" class="relative rounded-xl bg-light-surface-container-low border border-light-outline-variant overflow-hidden flex flex-col items-center justify-center p-gutter-md">
+        <div class="w-full flex items-center justify-between mb-gutter-sm">
+          <span id="drag-hint" data-design-text-token="label-sm" class="font-body text-label-sm text-light-on-surface-variant flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-label-lg text-light-primary" aria-hidden="true">360</span>
+            Desliza para rotar 360°
+          </span>
+          <span id="angle-readout" class="font-mono text-mono-sm text-light-primary tabular-nums">0°</span>
+        </div>
+
+        <div id="stage-3d" class="w-full h-60 rounded-lg overflow-hidden relative flex items-center justify-center cursor-grab active:cursor-grabbing select-none">
+          <img id="dish-3d-img" src="https://lh3.googleusercontent.com/aida/ALJJyrDDj5lPOrl7PDQyXy5C8MiVu4gF_UNGcDc-nnawfzfeMUkYsXxVYiYot5RPGH2gavHZvRfmmsArHat7pRmmHm0h1CCbbQvOar0cdGhCwDsXP6T3EPVOciAe92-Pb4ugwbOXDa-D1Jc55nA-nQSZaW_ojcSL0QcDJoqrFCTg4hVNCOJjAoZDmSeU3R-sUcK1Nw16yAmakHZlZFkIjJnHlXOQVUa78BFX2xNdjvMK-FoWlS0DNu4dtw" alt="Brunch La Alegría en 3D" class="w-56 h-56 rounded-full object-cover border-4 border-light-surface-container-lowest transition-transform duration-state-change">
+        </div>
+
+        <!-- Zoom & AR Controls -->
+        <div class="w-full flex items-center justify-between gap-gutter-sm mt-gutter-md">
+          <div class="flex items-center gap-gutter-xs">
+            <button type="button" onclick="zoomDish(-0.15)" aria-label="Alejar" class="w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+            </button>
+            <button type="button" onclick="zoomDish(0.15)" aria-label="Acercar" class="w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="triggerAR()" class="min-h-[40px] px-gutter-lg py-gutter-xs rounded-full bg-light-secondary text-light-on-secondary flex items-center gap-gutter-xs font-body text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_in_ar</span>
+            <span id="ar-btn-label">Ver en tu mesa (AR)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- AR Status Feedback (Hidden by default) -->
+      <div id="ar-toast" class="hidden rounded-lg bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">camera_alt</span>
+        <span id="ar-toast-text" class="font-body text-body-sm">Apunta la cámara a tu mesa para proyectar el plato a tamaño real.</span>
+      </div>
+
+      <!-- Dish Info (ES/EN) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <h1 id="dish-title" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface">Brunch La Alegría</h1>
+          <span data-design-text-token="title-lg" class="font-body text-title-lg text-light-primary tabular-nums shrink-0">7,90 €</span>
+        </div>
+        <p id="dish-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+          Café de especialidad a tu gusto, zumo de naranja recién exprimido, aguacate laminado, dos huevos y pan artesano tostado.
+        </p>
+      </section>
+
+      <!-- Allergen Badges -->
+      <section class="flex flex-col gap-gutter-sm">
+        <h2 id="allergens-label" data-design-text-token="label-md" class="font-body text-label-md text-light-on-surface">Alérgenos e información</h2>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-label-md text-light-secondary" aria-hidden="true">bakery_dining</span>
+            <span id="al-gluten">Contiene Gluten</span>
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-body text-label-sm text-light-on-surface">
+            <span class="material-symbols-outlined text-label-md text-light-secondary" aria-hidden="true">egg</span>
+            <span id="al-egg">Contiene Huevo</span>
+          </span>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary-container text-light-on-primary-container font-body text-label-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+            <span id="al-lactose">Opción Sin Lactosa</span>
+          </span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Action -->
+    <footer class="px-page-margin py-gutter-md border-t border-light-outline-variant bg-light-surface-container-lowest">
+      <button id="add-order-btn" type="button" onclick="confirmAdd()" class="w-full min-h-[48px] rounded-full bg-light-primary text-light-on-primary flex items-center justify-center gap-gutter-sm font-body text-label-lg transition-transform active:scale-[0.98]">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+        <span id="add-cta-text">Añadir a lista de pedido (barra)</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    let angle = 0;
+    let scale = 1;
+    let dragging = false;
+    let startX = 0;
+
+    const stage = document.getElementById('stage-3d');
+    const img = document.getElementById('dish-3d-img');
+    const readout = document.getElementById('angle-readout');
+
+    function updateTransform() {
+      img.style.transform = `rotate(${angle}deg) scale(${scale})`;
+      readout.textContent = `${((angle % 360) + 360) % 360}°`;
+    }
+
+    stage.addEventListener('pointerdown', e => { dragging = true; startX = e.clientX; });
+    window.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      angle += Math.round((e.clientX - startX) * 0.6);
+      startX = e.clientX;
+      updateTransform();
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    function zoomDish(delta) {
+      scale = Math.min(1.45, Math.max(0.85, scale + delta));
+      updateTransform();
+    }
+
+    function triggerAR() {
+      document.getElementById('ar-toast').classList.remove('hidden');
+    }
+
+    function confirmAdd() {
+      const btn = document.getElementById('add-cta-text');
+      btn.textContent = document.documentElement.lang === 'en' ? 'Added to bar order list ✓' : 'Añadido a tu lista de pedido ✓';
+    }
+
+    function setModalLang(lang) {
+      document.documentElement.lang = lang;
+      const es = document.getElementById('m-es');
+      const en = document.getElementById('m-en');
+      if (lang === 'es') {
+        es.className = 'px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-label-sm';
+        en.className = 'px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant font-body text-label-sm';
+        document.getElementById('drag-hint').lastChild.textContent = ' Desliza para rotar 360°';
+        document.getElementById('ar-btn-label').textContent = 'Ver en tu mesa (AR)';
+        document.getElementById('dish-title').textContent = 'Brunch La Alegría';
+        document.getElementById('dish-desc').textContent = 'Café de especialidad a tu gusto, zumo de naranja recién exprimido, aguacate laminado, dos huevos y pan artesano tostado.';
+        document.getElementById('allergens-label').textContent = 'Alérgenos e información';
+        document.getElementById('al-gluten').textContent = 'Contiene Gluten';
+        document.getElementById('al-egg').textContent = 'Contiene Huevo';
+        document.getElementById('al-lactose').textContent = 'Opción Sin Lactosa';
+        document.getElementById('add-cta-text').textContent = 'Añadir a lista de pedido (barra)';
+      } else {
+        en.className = 'px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-body text-label-sm';
+        es.className = 'px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant font-body text-label-sm';
+        document.getElementById('drag-hint').lastChild.textContent = ' Drag to rotate 360°';
+        document.getElementById('ar-btn-label').textContent = 'View on your table (AR)';
+        document.getElementById('dish-title').textContent = 'La Alegría Brunch';
+        document.getElementById('dish-desc').textContent = 'Specialty coffee of your choice, freshly squeezed orange juice, sliced avocado, two eggs and toasted artisan bread.';
+        document.getElementById('allergens-label').textContent = 'Allergens & info';
+        document.getElementById('al-gluten').textContent = 'Contains Gluten';
+        document.getElementById('al-egg').textContent = 'Contains Egg';
+        document.getElementById('al-lactose').textContent = 'Lactose-Free Option';
+        document.getElementById('add-cta-text').textContent = 'Add to bar order list';
+      }
+    }
+  </script>
+
+
+</body></html>
