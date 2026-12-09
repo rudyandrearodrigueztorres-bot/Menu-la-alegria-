@@ -693,105 +693,86 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
       </div>
 
-      <!-- STATE 2 & 3B: LIVE AR CAMERA / INTERACTIVE 3D STAGE -->
-      <div id="ar-state-stage" class="hidden relative w-full h-full max-w-md mx-auto bg-stone-950 overflow-hidden select-none" style="touch-action: none;">
-        <!-- Live Rear Camera Feed -->
-        <video id="ar-camera-video" autoplay playsinline muted class="hidden absolute inset-0 z-0 w-full h-full object-cover"></video>
+      <!-- STATE 2 & 3B: LIVE AR CAMERA / INTERACTIVE 3D STAGE (VistaMenuAR Layout) -->
+      <div id="ar-state-stage" class="hidden fixed inset-0 w-screen h-screen bg-black overflow-hidden select-none z-50" style="touch-action: none;">
+        <!-- 1. Fondo de video de la cámara -->
+        <video id="ar-camera-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover" style="z-index: 1;"></video>
 
-        <!-- Studio / Table Fallback Background (when in 3D without camera) -->
-        <div id="ar-studio-bg" class="hidden absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 42%, #4a3728 0%, #1d1611 72%, #120d0a 100%);">
-          <div class="absolute inset-x-0 bottom-0 h-1/2 opacity-25" style="background: repeating-linear-gradient(90deg, rgba(217,119,6,0.18) 0px, rgba(217,119,6,0.18) 1px, transparent 1px, transparent 32px);"></div>
-        </div>
+        <!-- Fondo alternativo sin cámara -->
+        <div id="ar-studio-bg" class="hidden absolute inset-0 pointer-events-none" style="z-index: 1; background: radial-gradient(circle at 50% 42%, #4a3728 0%, #1d1611 72%, #120d0a 100%);"></div>
 
-        <!-- Top Floating Bar -->
-        <header class="absolute top-0 inset-x-0 z-30 p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-black/70 via-black/30 to-transparent">
-          <div class="inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 p-0.5">
-            <button type="button" onclick="setARLang('es')" class="ar-lang-es px-3 py-1 rounded-full bg-[#6F4E37] text-white font-body text-label-sm">ES</button>
-            <button type="button" onclick="setARLang('en')" class="ar-lang-en px-3 py-1 rounded-full text-white/80 font-body text-label-sm">EN</button>
+        <!-- Oscurecedor sutil para la cámara -->
+        <div class="absolute inset-0 pointer-events-none" style="z-index: 2; background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.5) 100%);"></div>
+
+        <!-- 2. Barra Superior (Controles rápidos) -->
+        <header class="absolute top-4 left-4 right-4 flex items-center justify-between" style="z-index: 10;">
+          <div class="flex items-center gap-1 p-1 rounded-full bg-black/50 backdrop-blur-md">
+            <button type="button" onclick="setARLang('es')" class="ar-lang-es px-3 py-1.5 rounded-full bg-[#6F4E37] text-white font-body text-xs font-bold border-none cursor-pointer">ES</button>
+            <button type="button" onclick="setARLang('en')" class="ar-lang-en px-3 py-1.5 rounded-full text-white font-body text-xs font-bold border-none cursor-pointer">EN</button>
           </div>
 
           <div class="flex items-center gap-2">
-            <button id="ar-switch-cam-btn" type="button" onclick="switchARCamera()" class="px-3 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white font-body text-label-sm flex items-center gap-1.5">
+            <button id="ar-switch-cam-btn" type="button" onclick="switchARCamera()" class="px-3 h-9 rounded-full bg-black/60 backdrop-blur-md text-white font-body text-xs font-semibold flex items-center gap-1.5">
               <span class="material-symbols-outlined text-base" aria-hidden="true">cameraswitch</span>
               <span id="ar-switch-cam-label">Cambiar cámara</span>
             </button>
-            <button type="button" onclick="close3DModal()" aria-label="Cerrar" class="w-10 h-10 rounded-full bg-black/55 backdrop-blur-md border border-white/15 text-white flex items-center justify-center">
-              <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
-            </button>
+            <button type="button" onclick="close3DModal()" aria-label="Cerrar" class="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white text-lg flex items-center justify-center">✕</button>
           </div>
         </header>
 
-        <!-- Surface Detection Instruction (disappears when placed) -->
-        <div id="ar-scan-banner" class="absolute top-20 inset-x-4 z-20 flex justify-center pointer-events-none transition-opacity duration-300">
-          <div class="px-4 py-2.5 rounded-2xl bg-black/65 backdrop-blur-md border border-[#D97706]/50 text-white flex items-center gap-2.5 shadow-lg max-w-xs">
-            <span class="material-symbols-outlined text-xl text-[#D97706] animate-pulse shrink-0" aria-hidden="true">center_focus_weak</span>
-            <span id="ar-scan-text" class="font-body text-body-sm leading-snug">Mueve lentamente la cámara sobre la mesa para colocar el plato</span>
-          </div>
+        <!-- Indicador de ayuda superior -->
+        <div id="ar-scan-banner" class="absolute top-[72px] left-1/2 -translate-x-1/2 bg-black/65 text-white px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap backdrop-blur-sm shadow-md pointer-events-none transition-opacity duration-300" style="z-index: 10;">
+          <span id="ar-scan-text">📍 Apunta a tu mesa y mueve el objeto con un dedo</span>
         </div>
 
-        <!-- AR Stage: Official <model-viewer> over Live Camera -->
-        <div id="modal-3d-stage" class="absolute inset-0 z-20 flex items-center justify-center overflow-hidden pointer-events-auto" style="touch-action: none;">
-          <div id="ar-mv-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="transform: translate(0px, 0px) scale(1); position: relative; z-index: 25;">
+        <!-- 3. Visor 3D Real (<model-viewer>) -->
+        <div id="modal-3d-stage" class="absolute left-0 right-0 flex justify-center items-center" style="top: 12%; bottom: 220px; z-index: 5;">
+          <div id="ar-glb-status" class="hidden absolute flex flex-col items-center gap-3 pointer-events-none" style="z-index: 6;">
+            <div id="ar-glb-status-icon" class="w-8 h-8 rounded-full border-[3px] border-white/30 border-t-[#D97706] animate-spin"></div>
+            <span id="ar-glb-status-text" class="text-white text-sm drop-shadow">Cargando plato 3D...</span>
+          </div>
+
+          <div id="ar-mv-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="transform: translate(0px, 0px) scale(1);">
             <model-viewer
               id="ar-model-viewer"
               ios-src="/models/batidos_3d.usdz"
               alt="Modelo 3D del plato"
-              camera-controls
-              auto-rotate
-              shadow-intensity="1.5"
-              shadow-softness="0.8"
               ar
               ar-modes="webxr scene-viewer quick-look"
-              interaction-prompt="none"
+              camera-controls
+              auto-rotate
+              rotation-per-second="15deg"
+              shadow-intensity="1.5"
+              shadow-softness="0.7"
+              exposure="1.2"
+              camera-orbit="0deg 70deg 1.2m"
+              min-camera-orbit="auto auto 0.6m"
+              max-camera-orbit="auto auto 2m"
               loading="eager"
               reveal="auto"
-              style="position: relative; z-index: 25; display: block; width: 100%; height: 100%; min-height: 320px; background-color: transparent; --poster-color: transparent;">
+              style="width: 100%; height: 100%; background-color: transparent; outline: none; --poster-color: transparent;">
+              <button slot="ar-button" class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-[#D97706] text-white border-none px-6 py-3 rounded-full text-sm font-bold shadow-lg flex items-center gap-2 whitespace-nowrap cursor-pointer" style="z-index: 15;">
+                <span>📷</span>
+                <span id="ar-native-btn-text">Ver en mi mesa (AR)</span>
+              </button>
             </model-viewer>
-          </div>
-
-          <!-- Discreet 3D Model Loading / Error Status Pill -->
-          <div id="ar-glb-status" class="hidden absolute top-32 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-white font-body text-label-sm flex items-center gap-2 shadow-lg pointer-events-none max-w-[90%] text-center">
-            <span id="ar-glb-status-icon" class="material-symbols-outlined text-base text-[#D97706] animate-spin" aria-hidden="true">progress_activity</span>
-            <span id="ar-glb-status-text">Cargando modelo 3D...</span>
           </div>
         </div>
 
-        <!-- Bottom Floating Controls -->
-        <footer class="absolute bottom-0 inset-x-0 z-30 p-4 pt-6 bg-gradient-to-t from-black/85 via-black/55 to-transparent flex flex-col gap-2.5">
-          <!-- Dish Info, Allergens & Position/Scale Pad -->
-          <div class="rounded-2xl bg-black/60 backdrop-blur-md border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-2 text-white">
-            <div class="min-w-0">
-              <p id="modal-3d-title" class="font-headline text-title-md truncate">Brunch La Alegría</p>
-              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                <span id="modal-3d-price" class="font-body text-label-lg text-[#FFB77D] tabular-nums">7,90 €</span>
-                <span id="ar-allergen-badge" class="px-2 py-0.5 rounded-full bg-[#D97706]/25 border border-[#D97706]/50 text-[#FFDCC3] font-body text-label-sm">Gluten · Huevo</span>
-              </div>
-            </div>
-            <!-- Move & Scale Controls on Table -->
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="nudgeModel(0, -18)" aria-label="Subir" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
-                <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_upward</span>
-              </button>
-              <button type="button" onclick="nudgeModel(0, 18)" aria-label="Bajar" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
-                <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_downward</span>
-              </button>
-              <button type="button" onclick="zoom3DModal(-0.12)" aria-label="Reducir" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
-                <span class="material-symbols-outlined text-base" aria-hidden="true">remove</span>
-              </button>
-              <button type="button" onclick="zoom3DModal(0.12)" aria-label="Ampliar" class="w-8 h-8 rounded-full bg-white/15 text-white flex items-center justify-center">
-                <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
-              </button>
-            </div>
+        <!-- 4. Barra Inferior de Información del Plato -->
+        <footer class="absolute bottom-5 left-4 right-4 bg-white/95 rounded-[20px] px-5 py-4 shadow-2xl backdrop-blur-md" style="z-index: 10;">
+          <div class="flex justify-between items-baseline gap-2 mb-1.5">
+            <h2 id="modal-3d-title" class="m-0 text-lg font-bold text-[#231F1E] truncate">Desayuno con Zumo</h2>
+            <span id="modal-3d-price" class="text-lg font-bold text-[#6F4E37] shrink-0 tabular-nums">4,40 €</span>
           </div>
-
-          <!-- Action Buttons -->
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="recenterARDish()" class="min-h-[48px] px-4 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white font-body text-label-md flex items-center justify-center gap-1.5 shrink-0">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">center_focus_strong</span>
-              <span id="ar-recenter-label">Recentrar</span>
-            </button>
-            <button type="button" onclick="addCurrent3DToOrder()" class="flex-1 min-h-[48px] rounded-full bg-[#6F4E37] hover:bg-[#5c3f2c] text-white font-body text-label-lg flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-transform">
-              <span class="material-symbols-outlined text-lg" aria-hidden="true">receipt_long</span>
+          <p id="modal-3d-desc" class="m-0 mb-3 text-[13px] text-[#555] leading-snug line-clamp-2">
+            Café, zumo de naranja y bollería o tostada de pan (con tomate o mermelada y mantequilla).
+          </p>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex gap-2 flex-wrap">
+              <span id="ar-allergen-badge" class="bg-[#FEF3C7] text-[#92400E] px-2.5 py-1 rounded-md text-[11px] font-semibold">⚠️ Gluten</span>
+            </div>
+            <button type="button" onclick="addCurrent3DToOrder()" class="px-4 py-2 rounded-full bg-[#6F4E37] text-white text-xs font-bold shrink-0">
               <span id="ar-add-label">Añadir a mi pedido</span>
             </button>
           </div>
@@ -1062,7 +1043,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         permCta: 'Activar cámara',
         permBack: 'Volver al plato',
         switchCam: 'Cambiar cámara',
-        scanText: 'Apunta con tu cámara a la mesa y ajusta el plato',
+        scanText: '📍 Apunta a tu mesa y mueve el objeto con un dedo',
         recenter: 'Recentrar',
         add: 'Añadir a mi pedido',
         deniedTitle: 'Cámara no disponible',
@@ -1078,7 +1059,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         permCta: 'Enable Camera',
         permBack: 'Back to Dish',
         switchCam: 'Switch camera',
-        scanText: 'Point your camera at the table and adjust the dish',
+        scanText: '📍 Point at your table and drag to move the item',
         recenter: 'Recenter',
         add: 'Add to my order',
         deniedTitle: 'Camera unavailable',
@@ -1109,14 +1090,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       else if (t.includes('queso') || t.includes('croissant') || t.includes('sandwich')) { allergensEs = 'Gluten · Lácteos'; allergensEn = 'Gluten · Dairy'; }
       else if (t.includes('tostada') || t.includes('bocadillo')) { allergensEs = 'Gluten'; allergensEn = 'Gluten'; }
       else if (t.includes('batido')) { allergensEs = 'Fruta natural'; allergensEn = 'Fresh fruit'; }
-      return { en: title, glbUrl: null, photoUrl: current3DItem.photoUrl, allergensEs, allergensEn };
+      const glbUrl = t.includes('bocadillo') ? '/models/bocadillos.glb' : (t.includes('batido') ? '/models/batidos_3d.glb' : DEFAULT_GLB_URL);
+      return { en: title, glbUrl, photoUrl: current3DItem.photoUrl, allergensEs, allergensEn };
     }
 
     function updateARDishLabels() {
       const info = getDishInfo(current3DItem.title);
       document.getElementById('modal-3d-title').textContent = arLang === 'en' ? (info.en || current3DItem.title) : current3DItem.title;
       document.getElementById('modal-3d-price').textContent = current3DItem.price;
-      document.getElementById('ar-allergen-badge').textContent = arLang === 'en' ? info.allergensEn : info.allergensEs;
+      document.getElementById('ar-allergen-badge').textContent = '⚠️ ' + (arLang === 'en' ? info.allergensEn : info.allergensEs);
+      const descEl = document.getElementById('modal-3d-desc');
+      if (descEl) {
+        descEl.textContent = arLang === 'en'
+          ? (info.descEn || 'Freshly prepared at Cafetería La Alegría. Inspect the dish in 3D/AR on your table.')
+          : (info.descEs || 'Preparado al momento en Cafetería La Alegría. Explora el plato en 3D sobre tu mesa.');
+      }
+      const arBtnText = document.getElementById('ar-native-btn-text');
+      if (arBtnText) arBtnText.textContent = arLang === 'en' ? 'See on my table (AR)' : 'Ver en mi mesa (AR)';
     }
 
     function setARLang(lang) {
@@ -1129,7 +1119,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('ar-perm-back').textContent = t.permBack;
       document.getElementById('ar-switch-cam-label').textContent = t.switchCam;
       document.getElementById('ar-scan-text').textContent = t.scanText;
-      document.getElementById('ar-recenter-label').textContent = t.recenter;
+      const recenterEl = document.getElementById('ar-recenter-label');
+      if (recenterEl) recenterEl.textContent = t.recenter;
       document.getElementById('ar-add-label').textContent = t.add;
       document.getElementById('ar-denied-title').textContent = t.deniedTitle;
       document.getElementById('ar-denied-desc').textContent = t.deniedDesc;
@@ -1161,11 +1152,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       glbStatusEl.classList.remove('hidden');
       glbStatusText.textContent = msg;
       if (mode === 'loading') {
-        glbStatusIcon.textContent = 'progress_activity';
-        glbStatusIcon.className = 'material-symbols-outlined text-base text-[#D97706] animate-spin';
+        glbStatusIcon.className = 'w-8 h-8 rounded-full border-[3px] border-white/30 border-t-[#D97706] animate-spin';
       } else {
-        glbStatusIcon.textContent = 'error';
-        glbStatusIcon.className = 'material-symbols-outlined text-base text-red-400';
+        glbStatusIcon.className = 'w-8 h-8 rounded-full bg-red-500/30 border border-red-400';
       }
     }
 
