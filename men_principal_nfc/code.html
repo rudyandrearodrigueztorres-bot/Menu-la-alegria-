@@ -143,7 +143,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/modelviewer/3.5.0/model-viewer.min.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -600,6 +600,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </div>
         <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
           <img src="../batidos_de_fruta_natural/screen.jpeg" alt="Batidos de fruta natural" class="w-full h-36 rounded-md object-cover bg-light-surface-container-low">
+          <div class="ar-viewer-container rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden" style="width: 100%; height: 360px; position: relative;">
+            <model-viewer
+              src="/models/batidos_3d.glb"
+              ios-src="/models/batidos_3d.usdz"
+              alt="Batidos frutales en 3D - Cafetería La Alegría"
+              ar
+              ar-modes="webxr scene-viewer quick-look"
+              camera-controls
+              auto-rotate
+              shadow-intensity="1.5"
+              shadow-softness="0.8"
+              camera-orbit="0deg 75deg 2.5m"
+              style="width: 100%; height: 100%; background-color: transparent;">
+              <button slot="ar-button" style="background-color: #6F4E37; color: white; border-radius: 20px; padding: 12px 24px; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); border: none; font-weight: bold; font-size: 16px; box-shadow: 0px 4px 10px rgba(0,0,0,0.3); white-space: nowrap;">
+                📱 Ver en mi mesa (AR)
+              </button>
+            </model-viewer>
+          </div>
           <div class="flex flex-wrap gap-gutter-sm">
             <button type="button" onclick="open3DPreview(&#39;Batido de Maracuyá&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Maracuyá</span><span class="material-symbols-outlined text-label-md text-light-secondary" aria-hidden="true">3d_rotation</span></button>
             <button type="button" onclick="open3DPreview(&#39;Batido de Mango&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Mango</span><span class="material-symbols-outlined text-label-md text-light-secondary" aria-hidden="true">3d_rotation</span></button>
@@ -716,10 +734,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div id="ar-mv-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="transform: translate(0px, 0px) scale(1); position: relative; z-index: 25;">
             <model-viewer
               id="ar-model-viewer"
+              ios-src="/models/batidos_3d.usdz"
               alt="Modelo 3D del plato"
               camera-controls
               auto-rotate
-              shadow-intensity="1"
+              shadow-intensity="1.5"
+              shadow-softness="0.8"
               ar
               ar-modes="webxr scene-viewer quick-look"
               interaction-prompt="none"
