@@ -1,1385 +1,587 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cafetería La Alegría — Carta NFC</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cafetería La Alegría — Carta Digital NFC</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
+  <script>
+    tailwind.config = {
       theme: {
         extend: {
           colors: {
             'ivory-cream': '#FAF6F0',
-            'pure-white': '#FFFFFF',
             'espresso-ink': '#231F1E',
             'roasted-coffee': '#6F4E37',
             'warm-amber': '#D97706',
-            'light-primary': '#6F4E37',
-            'light-on-primary': '#FFFFFF',
-            'light-primary-container': '#FFEDE4',
-            'light-on-primary-container': '#2D1604',
-            'light-secondary': '#904D00',
-            'light-on-secondary': '#FFFFFF',
-            'light-secondary-container': '#FFDCC3',
-            'light-on-secondary-container': '#4D2600',
-            'light-tertiary': '#24434B',
-            'light-on-tertiary': '#FFFFFF',
-            'light-tertiary-container': '#C8E8F3',
-            'light-on-tertiary-container': '#001F27',
-            'light-error': '#BA1A1A',
-            'light-on-error': '#FFFFFF',
-            'light-error-container': '#FFDAD6',
-            'light-on-error-container': '#93000A',
-            'light-background': '#FAF6F0',
-            'light-on-background': '#231F1E',
-            'light-surface': '#FAF6F0',
-            'light-on-surface': '#231F1E',
-            'light-surface-variant': '#F1DFD6',
-            'light-on-surface-variant': '#50453E',
-            'light-surface-container-lowest': '#FFFFFF',
-            'light-surface-container-low': '#F4F0EA',
-            'light-surface-container': '#EBE8E2',
-            'light-surface-container-high': '#E6E2DC',
-            'light-outline': '#82746D',
-            'light-outline-variant': '#D4C3BA',
-            'light-inverse-surface': '#31302D',
-            'light-inverse-on-surface': '#F4F0EA',
-            'dark-primary': '#EABDA0',
-            'dark-on-primary': '#452A16',
-            'dark-primary-container': '#6F4E37',
-            'dark-on-primary-container': '#FFEDE4',
-            'dark-secondary': '#FFB77D',
-            'dark-on-secondary': '#4D2600',
-            'dark-secondary-container': '#904D00',
-            'dark-on-secondary-container': '#FFDCC3',
-            'dark-tertiary': '#ACCCD6',
-            'dark-on-tertiary': '#15343D',
-            'dark-tertiary-container': '#24434B',
-            'dark-on-tertiary-container': '#C8E8F3',
-            'dark-error': '#FFB4AB',
-            'dark-on-error': '#690005',
-            'dark-error-container': '#93000A',
-            'dark-on-error-container': '#FFDAD6',
-            'dark-background': '#141310',
-            'dark-on-background': '#E6E2DC',
-            'dark-surface': '#141310',
-            'dark-on-surface': '#E6E2DC',
-            'dark-surface-variant': '#50453E',
-            'dark-on-surface-variant': '#D4C3BA',
-            'dark-surface-container-lowest': '#0F0E0B',
-            'dark-surface-container-low': '#1C1C18',
-            'dark-surface-container': '#20201C',
-            'dark-surface-container-high': '#2B2A26',
-            'dark-outline': '#9C8E86',
-            'dark-outline-variant': '#50453E',
-            'dark-inverse-surface': '#E6E2DC',
-            'dark-inverse-on-surface': '#31302D',
-          },
-          borderRadius: {
-            'sm': '8px',
-            'DEFAULT': '12px',
-            'md': '12px',
-            'lg': '16px',
-            'xl': '24px',
-            'full': '9999px',
-          },
-          spacing: {
-            'gutter-xs': '4px',
-            'gutter-sm': '8px',
-            'gutter-md': '12px',
-            'gutter-lg': '16px',
-            'gutter-xl': '24px',
-            'section': '32px',
-            'page-margin': '16px',
           },
           fontFamily: {
-            'display': ['"Playfair"', 'sans-serif'],
-            'headline': ['"Playfair"', 'sans-serif'],
-            'title': ['"Poppins"', 'sans-serif'],
-            'body': ['"Poppins"', 'sans-serif'],
-            'label': ['"Poppins"', 'sans-serif'],
-            'mono': ['"Source Code Pro"', 'monospace'],
-          },
-          fontSize: {
-            'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
-            'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
-            'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
-            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
-            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
-            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
-            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
-            'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.15px', fontWeight: '400' }],
-            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
-            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
-            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
-            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
-          },
-          transitionDuration: {
-            'state-change': '120ms',
-            'surface-enter': '240ms',
-            'surface-exit': '160ms',
-          },
-          transitionDelay: {
-            'state-change': '0ms',
-            'surface-enter': '0ms',
-            'surface-exit': '0ms',
-          },
-          transitionTimingFunction: {
-            'state-change': 'ease-out',
-            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-          },
-        },
-      },
+            headline: ['"Playfair Display"', 'Georgia', 'serif'],
+            body: ['"Poppins"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
     };
-    if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </script>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair:wght@600;700&amp;family=Poppins:wght@400;500;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap"
-    rel="stylesheet">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
-
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 </head>
+<body class="bg-ivory-cream text-espresso-ink font-body antialiased">
+  <div class="min-h-screen max-w-md mx-auto bg-ivory-cream flex flex-col relative pb-28">
 
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative pb-24"
-    data-stitch-vh="min-h-[884px]===min-h-screen">
-
-    <!-- Sticky Header -->
-    <header
-      class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
-      <div class="flex items-center gap-gutter-sm min-w-0">
-        <div
-          class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_cafe</span>
-        </div>
+    <!-- Sticky Header: Brand + ES/EN + Allergen Filter Toggle -->
+    <header class="sticky top-0 z-30 bg-ivory-cream/95 backdrop-blur-md border-b border-[#E6DCD2]">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h1 data-design-text-token="title-md"
-            class="font-headline text-title-md text-light-on-surface leading-tight truncate">Cafetería La Alegría</h1>
-          <p id="nfc-table-label" data-design-text-token="label-sm"
-            class="font-mono text-mono-sm text-light-on-surface-variant">Mesa 04 · NFC</p>
+          <h1 class="font-headline text-lg font-bold text-espresso-ink leading-tight truncate">Cafetería La Alegría</h1>
+          <p id="nfc-subtitle" class="text-xs text-[#6E625B] font-medium">Carta Digital · NFC</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div role="group" aria-label="Idioma" class="inline-flex items-center rounded-full bg-[#EFE7DE] p-0.5 border border-[#DFD3C7]">
+            <button id="lang-es" type="button" onclick="setLang('es')" class="px-2.5 py-1 rounded-full bg-roasted-coffee text-white text-xs font-semibold transition-colors">ES</button>
+            <button id="lang-en" type="button" onclick="setLang('en')" class="px-2.5 py-1 rounded-full text-[#5A4E47] text-xs font-semibold transition-colors">EN</button>
+          </div>
+          <button id="btn-allergens" type="button" onclick="toggleAllergens()" class="px-3 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-xs font-semibold text-espresso-ink flex items-center gap-1 shadow-sm">
+            <span>⚠️</span>
+            <span data-i18n="allergens_btn">Alérgenos</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-gutter-sm shrink-0">
-        <!-- Quick Language Switcher [ES | EN] -->
-        <div role="group" aria-label="Idioma"
-          class="inline-flex items-center rounded-full bg-light-surface-container-lowest border border-light-outline-variant p-0.5">
-          <button id="lang-es" type="button" onclick="setLang(&#39;es&#39;)"
-            class="px-gutter-sm py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="font-body text-label-md">ES</span>
-          </button>
-          <button id="lang-en" type="button" onclick="setLang(&#39;en&#39;)"
-            class="px-gutter-sm py-gutter-xs rounded-full text-light-on-surface-variant transition-colors duration-state-change">
-            <span data-design-text-token="label-md" class="font-body text-label-md">EN</span>
-          </button>
+      <!-- Quick Allergen Filters -->
+      <div id="allergen-bar" class="hidden px-4 pb-3 pt-1 border-t border-[#EFE7DE] bg-[#F6EFE6]">
+        <div class="flex items-center justify-between mb-1.5">
+          <span data-i18n="filter_title" class="text-[11px] font-semibold text-[#5A4E47] uppercase tracking-wide">Filtrar carta (ocultar platos con):</span>
+          <button type="button" onclick="clearAllergens()" data-i18n="clear" class="text-[11px] font-semibold text-roasted-coffee underline">Limpiar</button>
         </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-filter="gluten" onclick="toggleFilter(this)" class="filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium">Sin Gluten</button>
+          <button type="button" data-filter="lactosa" onclick="toggleFilter(this)" class="filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium">Sin Lactosa</button>
+          <button type="button" data-filter="frutos" onclick="toggleFilter(this)" class="filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium">Sin Frutos Secos</button>
+          <button type="button" data-filter="huevo" onclick="toggleFilter(this)" class="filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium">Sin Huevo</button>
+          <button type="button" data-filter="soja" onclick="toggleFilter(this)" class="filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium">Sin Soja</button>
+          <button type="button" data-filter="vegano" onclick="toggleFilter(this)" class="filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium">Opciones Veganas</button>
+        </div>
+      </div>
 
-        <!-- Discreet Allergen Filter Button -->
-        <button id="btn-open-allergens" type="button" onclick="toggleAllergenBanner()" aria-label="Filtrar alérgenos"
-          class="inline-flex items-center gap-gutter-xs min-h-[40px] px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-low">
-          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">tune</span>
-          <span id="allergen-btn-text" data-design-text-token="label-md"
-            class="font-body text-label-md">Alérgenos</span>
+      <!-- Horizontal Category Quick Jump Bar -->
+      <nav aria-label="Categorías" class="px-4 py-2.5 flex gap-2 overflow-x-auto no-scrollbar border-t border-[#EFE7DE]/70">
+        <button type="button" onclick="jumpTo('sec-desayunos', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold flex items-center gap-1.5">
+          <span>🥐</span><span data-i18n="cat_desayunos">Desayunos</span>
         </button>
-      </div>
+        <button type="button" onclick="jumpTo('sec-bebidas', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5">
+          <span>☕</span><span data-i18n="cat_bebidas">Bebidas Calientes</span>
+        </button>
+        <button type="button" onclick="jumpTo('sec-salados', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5">
+          <span>🥑</span><span data-i18n="cat_salados">Salados</span>
+        </button>
+        <button type="button" onclick="jumpTo('sec-caseros', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5">
+          <span>🍽️</span><span data-i18n="cat_caseros">Platos Caseros</span>
+        </button>
+        <button type="button" onclick="jumpTo('sec-bocadillos', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5">
+          <span>🥪</span><span data-i18n="cat_bocadillos">Bocadillos</span>
+        </button>
+        <button type="button" onclick="jumpTo('sec-brunch', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5">
+          <span>🍳</span><span data-i18n="cat_brunch">Brunch</span>
+        </button>
+        <button type="button" onclick="jumpTo('sec-batidos', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5">
+          <span>🥤</span><span data-i18n="cat_batidos">Batidos</span>
+        </button>
+      </nav>
     </header>
 
-    <!-- Sticky Category Navigation -->
-    <nav aria-label="Categorías del menú"
-      class="sticky top-16 z-20 bg-light-surface border-b border-light-outline-variant px-page-margin py-gutter-sm">
-      <div role="tablist" class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar">
-        <button role="tab" aria-selected="true" onclick="jumpTo(&#39;sec-desayunos&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_desayunos" data-design-text-token="label-md"
-            class="font-body text-label-md">Desayunos</span>
-        </button>
-        <button role="tab" aria-selected="false" onclick="jumpTo(&#39;sec-bebidas&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_bebidas" data-design-text-token="label-md" class="font-body text-label-md">Bebidas
-            Calientes</span>
-        </button>
-        <button role="tab" aria-selected="false" onclick="jumpTo(&#39;sec-salados&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_salados" data-design-text-token="label-md" class="font-body text-label-md">Salados</span>
-        </button>
-        <button role="tab" aria-selected="false" onclick="jumpTo(&#39;sec-caseros&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_caseros" data-design-text-token="label-md" class="font-body text-label-md">Platos
-            Caseros</span>
-        </button>
-        <button role="tab" aria-selected="false" onclick="jumpTo(&#39;sec-bocadillos&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_bocadillos" data-design-text-token="label-md"
-            class="font-body text-label-md">Bocadillos</span>
-        </button>
-        <button role="tab" aria-selected="false" onclick="jumpTo(&#39;sec-brunch&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_brunch" data-design-text-token="label-md" class="font-body text-label-md">Brunch</span>
-        </button>
-        <button role="tab" aria-selected="false" onclick="jumpTo(&#39;sec-batidos&#39;, this)"
-          class="cat-tab min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant shrink-0 transition-colors duration-state-change">
-          <span data-i18n="cat_batidos" data-design-text-token="label-md" class="font-body text-label-md">Batidos</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Collapsible Quick Allergen Strip (toggled by top button) -->
-    <div id="allergen-strip"
-      class="hidden bg-light-surface-container-low border-b border-light-outline-variant px-page-margin py-gutter-md">
-      <div class="flex items-center justify-between mb-gutter-sm">
-        <span data-i18n="allergen_title" data-design-text-token="label-md"
-          class="font-body text-label-md text-light-on-surface">Filtrar por alérgenos</span>
-        <button type="button" onclick="clearAllergens()" class="text-light-primary font-body text-label-sm underline">
-          <span data-i18n="clear">Limpiar</span>
-        </button>
-      </div>
-      <div class="flex flex-wrap gap-gutter-sm">
-        <button type="button" data-allergen="gluten" onclick="toggleAllergenChip(this)" aria-pressed="false"
-          class="allergen-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Sin
-          Gluten</button>
-        <button type="button" data-allergen="lactosa" onclick="toggleAllergenChip(this)" aria-pressed="false"
-          class="allergen-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Sin
-          Lactosa</button>
-        <button type="button" data-allergen="frutos" onclick="toggleAllergenChip(this)" aria-pressed="false"
-          class="allergen-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Sin
-          Frutos Secos</button>
-        <button type="button" data-allergen="huevo" onclick="toggleAllergenChip(this)" aria-pressed="false"
-          class="allergen-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Sin
-          Huevo</button>
-        <button type="button" data-allergen="soja" onclick="toggleAllergenChip(this)" aria-pressed="false"
-          class="allergen-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Sin
-          Soja</button>
-        <button type="button" data-allergen="vegano" onclick="toggleAllergenChip(this)" aria-pressed="false"
-          class="allergen-chip px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-label-sm">Opciones
-          Veganas</button>
-      </div>
-    </div>
-
-    <!-- Main Menu Content -->
-    <main class="px-page-margin pt-gutter-lg flex flex-col gap-section">
+    <!-- Main Menu Sections -->
+    <main class="px-4 pt-5 flex flex-col gap-8">
 
       <!-- 1. DESAYUNOS -->
-      <section id="sec-desayunos" class="scroll-mt-36 flex flex-col gap-gutter-md">
+      <section id="sec-desayunos" class="scroll-mt-32 flex flex-col gap-3">
         <div class="flex items-baseline justify-between">
-          <h2 data-i18n="cat_desayunos" data-design-text-token="headline-lg-mobile"
-            class="font-headline text-headline-lg-mobile text-light-on-surface">Desayunos</h2>
-          <span data-i18n="morning_hours" data-design-text-token="body-sm"
-            class="font-body text-body-sm text-light-on-surface-variant">Hasta las 12:30</span>
+          <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥐</span><span data-i18n="cat_desayunos">Desayunos</span></h2>
+          <span data-i18n="morning_hours" class="text-xs text-[#6E625B] font-medium">Hasta las 12:30</span>
         </div>
 
-        <!-- Featured Card: Desayuno con Zumo -->
-        <article data-component-id="card-action" data-component-type="card" data-component-variant="action"
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../brunch_la_alegr_a/screen.jpeg" alt="Desayuno con Zumo"
-              class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex items-baseline justify-between gap-gutter-sm">
-                <h3 data-i18n="d_zumo_title" data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-on-surface">Desayuno con Zumo</h3>
-                <span data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-primary tabular-nums shrink-0">4,40 €</span>
-              </header>
-              <p data-i18n="d_zumo_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Café, zumo de naranja y
-                bollería o tostada de pan (con tomate o mermelada y mantequilla).</p>
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../brunch_la_alegr_a/screen.jpeg" alt="Desayuno con Zumo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥐</span><span data-i18n="d_zumo_t">Desayuno con Zumo</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">4,40 €</span>
+            </div>
+            <p data-i18n="d_zumo_d" class="text-xs text-[#5A4E47] mt-1 leading-relaxed">Café, zumo de naranja y bollería o tostada de pan (con tomate o mermelada y mantequilla).</p>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex gap-1 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
+              </div>
+              <button type="button" onclick="addToOrder('Desayuno con Zumo', 4.40)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
-          <footer
-            class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <div class="flex flex-wrap items-center gap-gutter-sm">
-              <button type="button"
-                onclick="open3DPreview(&#39;Desayuno con Zumo&#39;, &#39;4,40 €&#39;, &#39;../brunch_la_alegr_a/screen.jpeg&#39;, 4.40)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-                <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span>
-              </button>
-              <button type="button" onclick="addToOrder(&#39;Desayuno con Zumo&#39;, 4.40)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant">
-                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">tune</span>
-                <span data-i18n="personalizar" data-design-text-token="label-md"
-                  class="font-body text-label-md">Personalizar</span>
-              </button>
-            </div>
-            <button type="button" onclick="addToOrder(&#39;Desayuno con Zumo&#39;, 4.40)"
-              aria-label="Añadir Desayuno con Zumo"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            </button>
-          </footer>
         </article>
 
-        <!-- Desayuno sin Zumo -->
-        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated"
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-start gap-gutter-md">
-          <img src="../desayuno_sin_zumo/screen.jpeg" alt="Desayuno sin Zumo"
-            class="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-            <header class="flex items-baseline justify-between gap-gutter-sm">
-              <h3 data-i18n="d_sinzumo_title" data-design-text-token="title-md"
-                class="font-body text-title-md text-light-on-surface">Desayuno sin Zumo</h3>
-              <span data-design-text-token="title-md"
-                class="font-body text-title-md text-light-primary tabular-nums shrink-0">3,40 €</span>
-            </header>
-            <p data-i18n="d_sinzumo_desc" data-design-text-token="body-sm"
-              class="font-body text-body-sm text-light-on-surface-variant text-pretty">Café y bollería o tostada de pan
-              (con tomate o mermelada y mantequilla).</p>
-          </div>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Desayuno sin Zumo&#39;, &#39;3,40 €&#39;, &#39;../caf_espresso_y_cortado/screen.jpeg&#39;, 3.4)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button" onclick="addToOrder(&#39;Desayuno sin Zumo&#39;, 3.4)"
-              aria-label="Añadir Desayuno sin Zumo"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../desayuno_sin_zumo/screen.jpeg" alt="Desayuno sin Zumo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍞</span><span data-i18n="d_sin_t">Desayuno sin Zumo</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">3,40 €</span>
+            </div>
+            <p data-i18n="d_sin_d" class="text-xs text-[#5A4E47] mt-1 leading-relaxed">Café y bollería o tostada de pan (con tomate o mermelada y mantequilla).</p>
+            <div class="flex items-center justify-between mt-2">
+              <div class="flex gap-1 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
+              </div>
+              <button type="button" onclick="addToOrder('Desayuno sin Zumo', 3.40)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+            </div>
           </div>
         </article>
       </section>
 
       <!-- 2. BEBIDAS CALIENTES -->
-      <section id="sec-bebidas" class="scroll-mt-36 flex flex-col gap-gutter-md">
-        <h2 data-i18n="cat_bebidas" data-design-text-token="headline-lg-mobile"
-          class="font-headline text-headline-lg-mobile text-light-on-surface">Bebidas Calientes</h2>
+      <section id="sec-bebidas" class="scroll-mt-32 flex flex-col gap-3">
+        <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>☕</span><span data-i18n="cat_bebidas">Bebidas Calientes</span></h2>
 
-        <!-- Café -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-sm">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../caf_espresso_y_cortado/screen.jpeg" alt="Café espresso y cortado"
-              class="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex items-baseline justify-between gap-gutter-sm">
-                <h3 data-i18n="b_cafe_title" data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-on-surface">Café</h3>
-                <span data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-primary tabular-nums shrink-0">1,90 €</span>
-              </header>
-              <p data-i18n="b_cafe_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Expresso, Solo, Americano,
-                Cortado, Descafeinado máquina, Descafeinado sobre.</p>
+        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../caf_espresso_y_cortado/screen.jpeg" alt="Café" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>☕</span><span data-i18n="b_cafe_t">Café</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">1,90 €</span>
+            </div>
+            <p data-i18n="b_cafe_d" class="text-xs text-[#5A4E47] mt-1">Expresso, Solo, Americano, Cortado, Descafeinado máquina, Descafeinado sobre.</p>
+            <div class="flex justify-end mt-2">
+              <button type="button" onclick="addToOrder('Café', 1.90)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
-          <div class="flex items-center gap-gutter-sm">
-            <button type="button" onclick="addToOrder(&#39;Café&#39;, 1.90)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant">
-              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">tune</span>
-              <span data-i18n="personalizar" data-design-text-token="label-md"
-                class="font-body text-label-md">Personalizar</span>
-            </button>
-          </div>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Café&#39;, &#39;1,90 €&#39;, &#39;../caf_espresso_y_cortado/screen.jpeg&#39;, 1.9)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button" onclick="addToOrder(&#39;Café&#39;, 1.9)"
-              aria-label="Añadir Café"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
-          </div>
         </article>
 
-        <!-- Cappuccino (Featured 3D) & Bombón -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../cappuccino/screen.jpeg" alt="Cappuccino artesanal"
-              class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex flex-wrap items-baseline justify-between gap-gutter-xs">
-                <h3 data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Cappuccino /
-                  Bombón</h3>
-                <span data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-primary tabular-nums shrink-0">3,00 € · 2,70 €</span>
-              </header>
-              <p data-i18n="b_capp_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Espresso doble con crema de
-                leche sedosa y cacao, o café bombón con leche condensada.</p>
+        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../cappuccino/screen.jpeg" alt="Cappuccino y Bombón" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>☕</span><span data-i18n="b_capp_t">Cappuccino / Bombón</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">3,00 € · 2,70 €</span>
+            </div>
+            <p data-i18n="b_capp_d" class="text-xs text-[#5A4E47] mt-1">Cappuccino con crema de leche y cacao (3,00 €) o Café Bombón con leche condensada (2,70 €).</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
+              <button type="button" onclick="addToOrder('Cappuccino', 3.00)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
-          <footer
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Cappuccino / Bombón&#39;, &#39;3,00 €&#39;, &#39;../cappuccino/screen.jpeg&#39;, 3.00)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-              <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span>
-            </button>
-            <button type="button" onclick="addToOrder(&#39;Cappuccino&#39;, 3.00)" aria-label="Añadir Cappuccino"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            </button>
-          </footer>
         </article>
 
-        <!-- Infusiones & Infusiones Especiales & Chocolate -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-start gap-gutter-md">
-          <img src="../infusiones_y_t_s/screen.jpeg" alt="Infusiones y tés"
-            class="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-            <header class="flex items-baseline justify-between gap-gutter-sm">
-              <h3 data-i18n="b_inf_title" data-design-text-token="title-md"
-                class="font-body text-title-md text-light-on-surface">Infusiones</h3>
-              <span data-design-text-token="title-md"
-                class="font-body text-title-md text-light-primary tabular-nums shrink-0">1,80 €</span>
-            </header>
-            <p data-i18n="b_inf_desc" data-design-text-token="body-sm"
-              class="font-body text-body-sm text-light-on-surface-variant text-pretty">Manzanilla, Té verde, Té rojo, Té
-              Negro, Menta poleo, Tila.</p>
-          </div>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Infusiones&#39;, &#39;1,80 €&#39;, &#39;../infusiones_y_t_s/screen.jpeg&#39;, 1.8)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button" onclick="addToOrder(&#39;Infusiones&#39;, 1.8)"
-              aria-label="Añadir Infusiones"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
+        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../infusiones_y_t_s/screen.jpeg" alt="Infusiones" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍵</span><span data-i18n="b_inf_t">Infusiones</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">1,80 €</span>
+            </div>
+            <p data-i18n="b_inf_d" class="text-xs text-[#5A4E47] mt-1">Manzanilla, Té verde, Té rojo, Té Negro, Menta poleo, Tila.</p>
+            <div class="flex justify-end mt-2">
+              <button type="button" onclick="addToOrder('Infusiones', 1.80)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+            </div>
           </div>
         </article>
 
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
-          <header class="flex items-baseline justify-between gap-gutter-md">
-            <h3 data-i18n="b_infesp_title" data-design-text-token="title-md"
-              class="font-body text-title-md text-light-on-surface">Infusiones Especiales</h3>
-            <span data-design-text-token="title-md"
-              class="font-body text-title-md text-light-primary tabular-nums shrink-0">2,50 €</span>
-          </header>
-          <p data-i18n="b_infesp_desc" data-design-text-token="body-sm"
-            class="font-body text-body-sm text-light-on-surface-variant text-pretty">Rooibos Tropical, Té Rojo Pu-erh
-            mañana, Té Negro Chai, Té verde con hierbabuena, Frutos del bosque, Té negro inglés.</p>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Infusiones Especiales&#39;, &#39;2,50 €&#39;, &#39;../infusiones_y_t_s/screen.jpeg&#39;, 2.5)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button" onclick="addToOrder(&#39;Infusiones Especiales&#39;, 2.5)"
-              aria-label="Añadir Infusiones Especiales"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
+        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <div class="w-16 h-16 rounded-xl bg-[#EFE7DE] flex items-center justify-center text-2xl shrink-0">🫖</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍵</span><span data-i18n="b_infesp_t">Infusiones Especiales</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">2,50 €</span>
+            </div>
+            <p data-i18n="b_infesp_d" class="text-xs text-[#5A4E47] mt-1">Rooibos Tropical, Té Rojo Pu-erh mañana, Té Negro Chai, Té verde con hierbabuena, Frutos del bosque, Té negro inglés.</p>
+            <div class="flex justify-end mt-2">
+              <button type="button" onclick="addToOrder('Infusiones Especiales', 2.50)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+            </div>
           </div>
         </article>
 
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center gap-gutter-md">
-          <img src="../chocolate_caliente/screen.jpeg" alt="Chocolate caliente"
-            class="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-          <div class="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-md">
-            <h3 data-i18n="b_choc_title" data-design-text-token="title-md"
-              class="font-body text-title-md text-light-on-surface">Chocolate</h3>
-            <span data-design-text-token="title-md"
-              class="font-body text-title-md text-light-primary tabular-nums shrink-0">2,70 €</span>
-          </div>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Chocolate&#39;, &#39;2,70 €&#39;, &#39;../chocolate_caliente/screen.jpeg&#39;, 2.7)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button" onclick="addToOrder(&#39;Chocolate&#39;, 2.7)"
-              aria-label="Añadir Chocolate"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
+        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../chocolate_caliente/screen.jpeg" alt="Chocolate" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍫</span><span data-i18n="b_choc_t">Chocolate</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">2,70 €</span>
+            </div>
+            <p data-i18n="b_choc_d" class="text-xs text-[#5A4E47] mt-1">Chocolate caliente tradicional a la taza.</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
+              <button type="button" onclick="addToOrder('Chocolate', 2.70)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+            </div>
           </div>
         </article>
       </section>
 
       <!-- 3. SALADOS -->
-      <section id="sec-salados" class="scroll-mt-36 flex flex-col gap-gutter-md">
-        <h2 data-i18n="cat_salados" data-design-text-token="headline-lg-mobile"
-          class="font-headline text-headline-lg-mobile text-light-on-surface">Salados</h2>
+      <section id="sec-salados" class="scroll-mt-32 flex flex-col gap-3">
+        <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥑</span><span data-i18n="cat_salados">Salados</span></h2>
 
-        <!-- Tostada de Jamón Serrano (3D) -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../tostada_de_jam_n_serrano/screen.jpeg" alt="Tostada de Jamón Serrano"
-              class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex items-baseline justify-between gap-gutter-sm">
-                <h3 data-i18n="s_jamon_title" data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-on-surface">Tostada de Jamón Serrano</h3>
-                <span data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-primary tabular-nums shrink-0">5,50 €</span>
-              </header>
-              <p data-i18n="s_jamon_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Pan crujiente con tomate
-                natural rallado, aceite de oliva virgen extra y jamón serrano.</p>
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../tostada_de_jam_n_serrano/screen.jpeg" alt="Tostada de Jamón Serrano" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥖</span><span data-i18n="s_jamon_t">Tostada de Jamón Serrano</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">5,50 €</span>
+            </div>
+            <p data-i18n="s_jamon_d" class="text-xs text-[#5A4E47] mt-1">Pan crujiente con tomate natural rallado, AOVE y jamón serrano.</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
+              <button type="button" onclick="addToOrder('Tostada de Jamón Serrano', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
-          <footer
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Tostada de Jamón Serrano&#39;, &#39;5,50 €&#39;, &#39;../tostada_de_jam_n_serrano/screen.jpeg&#39;, 5.50)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-              <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span>
-            </button>
-            <button type="button" onclick="addToOrder(&#39;Tostada de Jamón Serrano&#39;, 5.50)"
-              aria-label="Añadir Tostada de Jamón Serrano"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            </button>
-          </footer>
         </article>
 
-        <!-- Tostada de Atún y Aguacate (3D + Personalizar) -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../tostada_de_at_n_y_aguacate/screen.jpeg" alt="Tostada de Atún y Aguacate"
-              class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex items-baseline justify-between gap-gutter-sm">
-                <h3 data-i18n="s_atun_title" data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-on-surface">Tostada de Atún y Aguacate</h3>
-                <span data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-primary tabular-nums shrink-0">5,50 €</span>
-              </header>
-              <p data-i18n="s_atun_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Aguacate fresco laminado, atún
-                claro y un toque de aceite de oliva sobre pan artesano.</p>
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../tostada_de_tomate_y_jam_n_de_pavo/screen.jpeg" alt="Tostada de Tomate y Jamón de Pavo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍅</span><span data-i18n="s_pavo_t">Tostada de Tomate y Jamón de Pavo</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">5,50 €</span>
+            </div>
+            <p data-i18n="s_pavo_d" class="text-xs text-[#5A4E47] mt-1">Tomate natural triturado, aceite de oliva y jamón de pavo.</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
+              <button type="button" onclick="addToOrder('Tostada de Tomate y Jamón de Pavo', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
-          <footer
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <div class="flex items-center gap-gutter-sm">
-              <button type="button"
-                onclick="open3DPreview(&#39;Tostada de Atún y Aguacate&#39;, &#39;5,50 €&#39;, &#39;../tostada_de_at_n_y_aguacate/screen.jpeg&#39;, 5.50)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-                <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span>
-              </button>
-              <button type="button" onclick="addToOrder(&#39;Tostada de Atún y Aguacate&#39;, 5.50)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant">
-                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">tune</span>
-                <span data-i18n="personalizar" data-design-text-token="label-md"
-                  class="font-body text-label-md">Personalizar</span>
-              </button>
+        </article>
+
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../tostada_de_at_n_y_aguacate/screen.jpeg" alt="Tostada de Atún y Aguacate" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥑</span><span data-i18n="s_atun_t">Tostada de Atún y Aguacate</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">5,50 €</span>
             </div>
-            <button type="button" onclick="addToOrder(&#39;Tostada de Atún y Aguacate&#39;, 5.50)"
-              aria-label="Añadir Tostada de Atún y Aguacate"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            </button>
-          </footer>
-        </article>
-
-        <!-- Tostada de Tomate y Jamón de Pavo & Tostada de Salmón -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center gap-gutter-md">
-          <img src="../tostada_de_tomate_y_jam_n_de_pavo/screen.jpeg" alt="Tostada de Tomate y Jamón de Pavo"
-            class="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-          <div class="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
-            <h3 data-i18n="s_pavo_title" data-design-text-token="title-md"
-              class="font-body text-title-md text-light-on-surface">Tostada de Tomate y Jamón de Pavo</h3>
-            <span data-design-text-token="title-md"
-              class="font-body text-title-md text-light-primary tabular-nums shrink-0">5,50 €</span>
-          </div>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Tostada de Tomate y Jamón de Pavo&#39;, &#39;5,50 €&#39;, &#39;../tostada_de_tomate_y_jam_n_de_pavo/screen.jpeg&#39;, 5.5)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button"
-              onclick="addToOrder(&#39;Tostada de Tomate y Jamón de Pavo&#39;, 5.5)"
-              aria-label="Añadir Tostada de Tomate y Jamón de Pavo"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
+            <p data-i18n="s_atun_d" class="text-xs text-[#5A4E47] mt-1">Aguacate laminado, atún claro y aceite de oliva sobre pan artesano.</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_fish">Gluten · Pescado</span>
+              <button type="button" onclick="addToOrder('Tostada de Atún y Aguacate', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+            </div>
           </div>
         </article>
 
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex items-center gap-gutter-md">
-          <img src="../tostada_de_salm_n/screen.jpeg" alt="Tostada de Salmón"
-            class="w-16 h-16 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-          <div class="flex-1 min-w-0 flex items-baseline justify-between gap-gutter-sm">
-            <h3 data-i18n="s_salmon_title" data-design-text-token="title-md"
-              class="font-body text-title-md text-light-on-surface">Tostada de Salmón</h3>
-            <span data-design-text-token="title-md"
-              class="font-body text-title-md text-light-primary tabular-nums shrink-0">5,50 €</span>
-          </div>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Tostada de Salmón&#39;, &#39;5,50 €&#39;, &#39;../tostada_de_salm_n/screen.jpeg&#39;, 5.5)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button><button type="button" onclick="addToOrder(&#39;Tostada de Salmón&#39;, 5.5)"
-              aria-label="Añadir Tostada de Salmón"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0"><span
-                class="material-symbols-outlined text-title-md" aria-hidden="true">add</span></button>
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="../tostada_de_salm_n/screen.jpeg" alt="Tostada de Salmón" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🐟</span><span data-i18n="s_salmon_t">Tostada de Salmón</span></h3>
+              <span class="font-bold text-sm text-roasted-coffee shrink-0">5,50 €</span>
+            </div>
+            <p data-i18n="s_salmon_d" class="text-xs text-[#5A4E47] mt-1">Salmón ahumado sobre pan tostado artesanal.</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_fish">Gluten · Pescado</span>
+              <button type="button" onclick="addToOrder('Tostada de Salmón', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+            </div>
           </div>
         </article>
 
-        <article
-          class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div>
-            <h3 data-i18n="s_comp_title" data-design-text-token="title-md"
-              class="font-body text-title-md text-light-on-surface">Complementos adicionales</h3>
-            <p data-i18n="s_comp_desc" data-design-text-token="body-sm"
-              class="font-body text-body-sm text-light-on-surface-variant">Aguacate, huevo, etc.</p>
+        <article data-allergens="huevo" class="dish-card rounded-2xl bg-[#F6EFE6] border border-[#E6DCD2] p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">➕</span>
+            <div>
+              <h3 data-i18n="s_comp_t" class="font-semibold text-sm">Complementos adicionales</h3>
+              <p data-i18n="s_comp_d" class="text-xs text-[#5A4E47]">Aguacate, huevo, etc.</p>
+            </div>
           </div>
-          <span data-i18n="a_consultar" data-design-text-token="label-md"
-            class="font-body text-label-md text-light-primary px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant shrink-0">Configurable</span>
-          <div
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Complementos adicionales&#39;, &#39;Consultar&#39;, &#39;../tostada_de_at_n_y_aguacate/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span></button>
-          </div>
+          <span data-i18n="configurable" class="text-xs font-semibold text-roasted-coffee bg-white px-2.5 py-1 rounded-full border border-[#DFD3C7]">A consultar</span>
         </article>
       </section>
 
       <!-- 4. PLATOS CASEROS -->
-      <section id="sec-caseros" class="scroll-mt-36 flex flex-col gap-gutter-md">
-        <h2 data-i18n="cat_caseros" data-design-text-token="headline-lg-mobile"
-          class="font-headline text-headline-lg-mobile text-light-on-surface">Platos Caseros</h2>
+      <section id="sec-caseros" class="scroll-mt-32 flex flex-col gap-2.5">
+        <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🍽️</span><span data-i18n="cat_caseros">Platos Caseros</span></h2>
 
-        <!-- Empanadas Colombianas (3D) -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../empanadas_colombianas/screen.jpeg" alt="Empanadas Colombianas"
-              class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex items-baseline justify-between gap-gutter-sm">
-                <h3 data-i18n="c_empanadas_title" data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-on-surface">Empanadas Colombianas</h3>
-              </header>
-              <p data-i18n="c_empanadas_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Crujientes empanadas de maíz
-                rellenas al estilo tradicional, servidas con lima y ají.</p>
-            </div>
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <img src="../sandwich_mixto/screen.jpeg" alt="Sandwich mixto" class="w-14 h-14 rounded-xl object-cover shrink-0">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥪</span><span data-i18n="c_sand_t">Sandwich mixto</span></h3>
+            <p data-i18n="c_sand_d" class="text-xs text-[#5A4E47]">Jamón y queso fundido a la plancha.</p>
           </div>
-          <footer
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Empanadas Colombianas&#39;, &#39;Consultar&#39;, &#39;../empanadas_colombianas/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-              <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span>
-            </button>
-            <button type="button" onclick="addToOrder(&#39;Empanadas Colombianas&#39;, 0)"
-              aria-label="Añadir Empanadas Colombianas"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            </button>
-          </footer>
+          <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">Gluten · Lácteos</span>
         </article>
 
-        <!-- Tamal Latino (3D) -->
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <div class="flex items-start gap-gutter-md">
-            <img src="../tamal_latino/screen.jpeg" alt="Tamal Latino"
-              class="w-20 h-20 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
-              <header class="flex items-baseline justify-between gap-gutter-sm">
-                <h3 data-i18n="c_tamal_title" data-design-text-token="title-md"
-                  class="font-body text-title-md text-light-on-surface">Tamal Latino</h3>
-              </header>
-              <p data-i18n="c_tamal_desc" data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant text-pretty">Receta casera envuelta en hoja
-                de plátano y cocida al vapor.</p>
-            </div>
+        <article data-allergens="gluten,lactosa,huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <div class="w-14 h-14 rounded-xl bg-[#EFE7DE] flex items-center justify-center text-2xl shrink-0">🍳</div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥪</span><span data-i18n="c_sandh_t">Sandwich mixto con huevo</span></h3>
+            <p data-i18n="c_sandh_d" class="text-xs text-[#5A4E47]">Con huevo a la plancha recién hecho.</p>
           </div>
-          <footer
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <button type="button"
-              onclick="open3DPreview(&#39;Tamal Latino&#39;, &#39;Consultar&#39;, &#39;../tamal_latino/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-              <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-              <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                3D</span>
-            </button>
-            <button type="button" onclick="addToOrder(&#39;Tamal Latino&#39;, 0)" aria-label="Añadir Tamal Latino"
-              class="w-9 h-9 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-            </button>
-          </footer>
+          <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">Gluten · Huevo</span>
         </article>
 
-        <!-- Other Homemade Dishes -->
-        <div class="grid grid-cols-1 gap-gutter-sm">
-          <article
-            class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
-            <img src="../sandwich_mixto/screen.jpeg" alt="Sandwich mixto"
-              class="w-12 h-12 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Sandwich
-                mixto</span>
-              <span data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant shrink-0">A la plancha</span>
-            </div>
-            <div
-              class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-              <button type="button"
-                onclick="open3DPreview(&#39;Sandwich mixto&#39;, &#39;Consultar&#39;, &#39;../sandwich_mixto/screen.jpeg&#39;, 0)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                  class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                  data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span></button>
-            </div>
-          </article>
-          <article
-            class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
-            <img src="../sandwich_mixto/screen.jpeg" alt="Sandwich mixto con huevo"
-              class="w-12 h-12 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Sandwich
-                mixto con huevo</span>
-              <span data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant shrink-0">Con huevo</span>
-            </div>
-            <div
-              class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-              <button type="button"
-                onclick="open3DPreview(&#39;Sandwich mixto con huevo&#39;, &#39;Consultar&#39;, &#39;../sandwich_mixto/screen.jpeg&#39;, 0)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                  class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                  data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span></button>
-            </div>
-          </article>
-          <article
-            class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
-            <img src="../pincho_de_tortilla/screen.jpeg" alt="Tortilla Francesa"
-              class="w-12 h-12 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Tortilla
-                Francesa</span>
-              <span data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant shrink-0">Recién hecha</span>
-            </div>
-            <div
-              class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-              <button type="button"
-                onclick="open3DPreview(&#39;Tortilla Francesa&#39;, &#39;Consultar&#39;, &#39;../pincho_de_tortilla/screen.jpeg&#39;, 0)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                  class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                  data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span></button>
-            </div>
-          </article>
-          <article
-            class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
-            <img src="../croissant_mixto/screen.jpeg" alt="Croissant mixto"
-              class="w-12 h-12 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Croissant
-                mixto</span>
-              <span data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant shrink-0">Tostado</span>
-            </div>
-            <div
-              class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-              <button type="button"
-                onclick="open3DPreview(&#39;Croissant mixto&#39;, &#39;Consultar&#39;, &#39;../croissant_mixto/screen.jpeg&#39;, 0)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                  class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                  data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span></button>
-            </div>
-          </article>
-          <article
-            class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
-            <img src="../pincho_de_tortilla/screen.jpeg" alt="Pincho de tortilla"
-              class="w-12 h-12 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Pincho de
-                tortilla</span>
-              <span data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant shrink-0">Tortilla española</span>
-            </div>
-            <div
-              class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-              <button type="button"
-                onclick="open3DPreview(&#39;Pincho de tortilla&#39;, &#39;Consultar&#39;, &#39;../pincho_de_tortilla/screen.jpeg&#39;, 0)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                  class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                  data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span></button>
-            </div>
-          </article>
-          <article
-            class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex items-center gap-gutter-md">
-            <img src="../humitas_caseras/screen.jpeg" alt="Humitas caseras"
-              class="w-12 h-12 rounded-md object-cover shrink-0 bg-light-surface-container-low">
-            <div class="flex-1 min-w-0 flex items-center justify-between gap-gutter-sm">
-              <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface">Humitas
-                caseras</span>
-              <span data-design-text-token="body-sm"
-                class="font-body text-body-sm text-light-on-surface-variant shrink-0">Maíz tierno</span>
-            </div>
-            <div
-              class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-              <button type="button"
-                onclick="open3DPreview(&#39;Humitas caseras&#39;, &#39;Consultar&#39;, &#39;../humitas_caseras/screen.jpeg&#39;, 0)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container"><span
-                  class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span><span
-                  data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span></button>
-            </div>
-          </article>
-        </div>
+        <article data-allergens="huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <div class="w-14 h-14 rounded-xl bg-[#EFE7DE] flex items-center justify-center text-2xl shrink-0">🍳</div>
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍳</span><span data-i18n="c_tortf_t">Tortilla Francesa</span></h3>
+            <p data-i18n="c_tortf_d" class="text-xs text-[#5A4E47]">Elaborada al momento.</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0" data-i18n="alg_egg">Huevo</span>
+        </article>
+
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <img src="../croissant_mixto/screen.jpeg" alt="Croissant mixto" class="w-14 h-14 rounded-xl object-cover shrink-0">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥐</span><span data-i18n="c_crois_t">Croissant mixto</span></h3>
+            <p data-i18n="c_crois_d" class="text-xs text-[#5A4E47]">Crujiente croissant tostado con jamón y queso.</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">Gluten · Lácteos</span>
+        </article>
+
+        <article data-allergens="huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <img src="../pincho_de_tortilla/screen.jpeg" alt="Pincho de tortilla" class="w-14 h-14 rounded-xl object-cover shrink-0">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥔</span><span data-i18n="c_pincho_t">Pincho de tortilla</span></h3>
+            <p data-i18n="c_pincho_d" class="text-xs text-[#5A4E47]">Tortilla española casera.</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0" data-i18n="alg_egg">Huevo</span>
+        </article>
+
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <img src="../empanadas_colombianas/screen.jpeg" alt="Empanadas colombianas" class="w-14 h-14 rounded-xl object-cover shrink-0">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥟</span><span data-i18n="c_emp_t">Empanadas colombianas</span></h3>
+            <p data-i18n="c_emp_d" class="text-xs text-[#5A4E47]">Crujientes de maíz con lima y ají.</p>
+          </div>
+        </article>
+
+        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <img src="../humitas_caseras/screen.jpeg" alt="Humitas caseras" class="w-14 h-14 rounded-xl object-cover shrink-0">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🌽</span><span data-i18n="c_hum_t">Humitas caseras</span></h3>
+            <p data-i18n="c_hum_d" class="text-xs text-[#5A4E47]">Maíz tierno artesanal al vapor.</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0" data-i18n="alg_dairy">Lácteos</span>
+        </article>
+
+        <article data-allergens="" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+          <img src="../tamal_latino/screen.jpeg" alt="Tamal latino" class="w-14 h-14 rounded-xl object-cover shrink-0">
+          <div class="flex-1 min-w-0">
+            <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🫔</span><span data-i18n="c_tamal_t">Tamal latino</span></h3>
+            <p data-i18n="c_tamal_d" class="text-xs text-[#5A4E47]">Receta tradicional envuelta en hoja de plátano.</p>
+          </div>
+        </article>
       </section>
 
       <!-- 5. BOCADILLOS -->
-      <section id="sec-bocadillos" class="scroll-mt-36 flex flex-col gap-gutter-md">
-        <h2 data-i18n="cat_bocadillos" data-design-text-token="headline-lg-mobile"
-          class="font-headline text-headline-lg-mobile text-light-on-surface">Bocadillos</h2>
-        <div
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <img src="../bocadillos_artesanales/screen.jpeg" alt="Bocadillos artesanales"
-            class="w-full h-36 rounded-md object-cover bg-light-surface-container-low">
-          <div class="grid grid-cols-2 gap-gutter-md">
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Jamón&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Jamón</span><span
-                class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Chorizo ibérico&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Chorizo
-                ibérico</span><span class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Salchichón ibérico&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Salchichón
-                ibérico</span><span class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Queso&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Queso</span><span
-                class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Atún&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Atún</span><span
-                class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Salmón&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Salmón</span><span
-                class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Jamón de pavo&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Jamón
-                de pavo</span><span class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Bocadillo de Tortilla&#39;, &#39;Consultar&#39;, &#39;../bocadillos_artesanales/screen.jpeg&#39;, 0)"
-              class="flex items-center justify-between gap-gutter-xs px-gutter-sm py-gutter-xs rounded-md bg-light-surface-container-low hover:bg-light-secondary-container/50 font-body text-body-md text-light-on-surface text-left transition-colors"><span>Tortilla</span><span
-                class="material-symbols-outlined text-label-lg text-light-secondary shrink-0"
-                aria-hidden="true">3d_rotation</span></button>
+      <section id="sec-bocadillos" class="scroll-mt-32 flex flex-col gap-3">
+        <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥪</span><span data-i18n="cat_bocadillos">Bocadillos</span></h2>
+        <div class="rounded-2xl bg-white border border-[#E6DCD2] p-3.5 shadow-sm flex flex-col gap-3">
+          <img src="../bocadillos_artesanales/screen.jpeg" alt="Bocadillos artesanales" class="w-full h-36 rounded-xl object-cover">
+          <div class="grid grid-cols-2 gap-2">
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🥖</span><span data-i18n="boc_jamon">Jamón</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🌶️</span><span data-i18n="boc_chorizo">Chorizo ibérico</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🥩</span><span data-i18n="boc_salchichon">Salchichón ibérico</span></div>
+            <div data-allergens="gluten,lactosa" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🧀</span><span data-i18n="boc_queso">Queso</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🐟</span><span data-i18n="boc_atun">Atún</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍣</span><span data-i18n="boc_salmon">Salmón</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍗</span><span data-i18n="boc_pavo">Jamón de pavo</span></div>
+            <div data-allergens="gluten,huevo" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍳</span><span data-i18n="boc_tortilla">Tortilla</span></div>
           </div>
         </div>
       </section>
 
       <!-- 6. BRUNCH -->
-      <section id="sec-brunch" class="scroll-mt-36 flex flex-col gap-gutter-md">
-        <h2 data-i18n="cat_brunch" data-design-text-token="headline-lg-mobile"
-          class="font-headline text-headline-lg-mobile text-light-on-surface">Brunch</h2>
-
-        <article
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <img src="../brunch_la_alegr_a/screen.jpeg" alt="Brunch Cafetería La Alegría"
-            class="w-full h-44 rounded-md object-cover bg-light-surface-container-low">
-          <div class="flex flex-col gap-gutter-xs">
-            <header class="flex items-baseline justify-between gap-gutter-md">
-              <h3 data-i18n="brunch_title" data-design-text-token="title-lg"
-                class="font-body text-title-lg text-light-on-surface">Brunch La Alegría</h3>
-              <span data-design-text-token="title-lg"
-                class="font-body text-title-lg text-light-primary tabular-nums shrink-0">7,90 €</span>
-            </header>
-            <p data-i18n="brunch_desc" data-design-text-token="body-md"
-              class="font-body text-body-md text-light-on-surface-variant text-pretty">Café, zumo, aguacate, huevos y
-              pan.</p>
+      <section id="sec-brunch" class="scroll-mt-32 flex flex-col gap-3">
+        <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🍳</span><span data-i18n="cat_brunch">Brunch</span></h2>
+        <article data-allergens="gluten,huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-4 flex flex-col gap-3 shadow-sm">
+          <img src="../brunch_la_alegr_a/screen.jpeg" alt="Brunch La Alegría" class="w-full h-44 rounded-xl object-cover">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-base flex items-center gap-1.5"><span>🍳</span><span data-i18n="brunch_t">Brunch La Alegría</span></h3>
+            <span class="font-bold text-base text-roasted-coffee">7,90 €</span>
           </div>
-          <footer
-            class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-surface-container">
-            <div class="flex items-center gap-gutter-sm">
-              <button type="button"
-                onclick="open3DPreview(&#39;Brunch La Alegría&#39;, &#39;7,90 €&#39;, &#39;../brunch_la_alegr_a/screen.jpeg&#39;, 7.90)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
-                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">3d_rotation</span>
-                <span data-i18n="ver_3d" data-design-text-token="label-md" class="font-body text-label-md">Ver en
-                  3D</span>
-              </button>
-              <button type="button" onclick="addToOrder(&#39;Brunch La Alegría&#39;, 7.90)"
-                class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant">
-                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">tune</span>
-                <span data-i18n="personalizar" data-design-text-token="label-md"
-                  class="font-body text-label-md">Personalizar</span>
-              </button>
+          <p data-i18n="brunch_d" class="text-xs text-[#5A4E47]">Café, zumo, aguacate, huevos y pan.</p>
+          <div class="flex items-center justify-between">
+            <div class="flex gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
+              <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_egg">Huevo</span>
             </div>
-            <button type="button" onclick="addToOrder(&#39;Brunch La Alegría&#39;, 7.90)" aria-label="Añadir Brunch"
-              class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
-              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <button type="button" onclick="addToOrder('Brunch La Alegría', 7.90)" class="px-4 py-1.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold flex items-center gap-1">
+              <span>+</span><span data-i18n="add_btn">Añadir</span>
             </button>
-          </footer>
+          </div>
         </article>
       </section>
 
       <!-- 7. BATIDOS -->
-      <section id="sec-batidos" class="scroll-mt-36 flex flex-col gap-gutter-md">
+      <section id="sec-batidos" class="scroll-mt-32 flex flex-col gap-3">
         <div class="flex items-baseline justify-between">
-          <h2 data-i18n="cat_batidos" data-design-text-token="headline-lg-mobile"
-            class="font-headline text-headline-lg-mobile text-light-on-surface">Batidos</h2>
-          <span data-i18n="batidos_sub" data-design-text-token="body-sm"
-            class="font-body text-body-sm text-light-on-surface-variant">Fruta natural</span>
+          <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥤</span><span data-i18n="cat_batidos">Batidos</span></h2>
+          <span data-i18n="batidos_sub" class="text-xs text-[#6E625B]">Fruta natural</span>
         </div>
-        <div
-          class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
-          <img src="../batidos_de_fruta_natural/screen.jpeg" alt="Batidos de fruta natural"
-            class="w-full h-36 rounded-md object-cover bg-light-surface-container-low">
-          <div
-            class="ar-viewer-container rounded-lg bg-light-surface-container-low border border-light-outline-variant overflow-hidden"
-            style="width: 100%; height: 360px; position: relative;">
-            <model-viewer src="/models/batidos_3d.glb" ios-src="/models/batidos_3d.usdz"
-              alt="Batidos frutales en 3D - Cafetería La Alegría" ar ar-modes="webxr scene-viewer quick-look"
-              camera-controls auto-rotate shadow-intensity="1.5" shadow-softness="0.8" camera-orbit="0deg 75deg 2.5m"
-              style="width: 100%; height: 100%; background-color: transparent;">
-              <button slot="ar-button"
-                style="background-color: #6F4E37; color: white; border-radius: 20px; padding: 12px 24px; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); border: none; font-weight: bold; font-size: 16px; box-shadow: 0px 4px 10px rgba(0,0,0,0.3); white-space: nowrap;">
-                📱 Ver en mi mesa (AR)
-              </button>
-            </model-viewer>
-          </div>
-          <div class="flex flex-wrap gap-gutter-sm">
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Maracuyá&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Maracuyá</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Mango&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Mango</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Fresa&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Fresa</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Mora&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Mora</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Piña&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Piña</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Papaya&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Papaya</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Tomate de árbol&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Tomate
-                de árbol</span><span class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Guanábana&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Guanábana</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
-            <button type="button"
-              onclick="open3DPreview(&#39;Batido de Lulo&#39;, &#39;Consultar&#39;, &#39;../batidos_de_fruta_natural/screen.jpeg&#39;, 0)"
-              class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low hover:bg-light-secondary-container/60 text-light-on-surface font-body text-label-md transition-colors"><span>Lulo</span><span
-                class="material-symbols-outlined text-label-md text-light-secondary"
-                aria-hidden="true">3d_rotation</span></button>
+        <div class="rounded-2xl bg-white border border-[#E6DCD2] p-3.5 shadow-sm flex flex-col gap-3">
+          <img src="../batidos_de_fruta_natural/screen.jpeg" alt="Batidos de fruta natural" class="w-full h-40 rounded-xl object-cover">
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🟡</span>Maracuyá</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🥭</span>Mango</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍓</span>Fresa</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🫐</span>Mora</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍍</span>Piña</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🟠</span>Papaya</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍅</span>Tomate de árbol</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍈</span>Guanábana</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🟢</span>Lulo</span>
           </div>
         </div>
       </section>
 
-      <!-- NFC Footer -->
-      <footer
-        class="py-gutter-xl border-t border-light-outline-variant text-center flex flex-col items-center gap-gutter-xs">
-        <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">nfc</span>
-        <p data-i18n="nfc_footer" data-design-text-token="body-sm"
-          class="font-body text-body-sm text-light-on-surface-variant text-pretty max-w-xs">
-          Carta accesible vía NFC en tu mesa · Toca el icono 3D para explorar los platos en detalle
-        </p>
+      <footer class="py-6 text-center text-xs text-[#6E625B] border-t border-[#E6DCD2]">
+        <p data-i18n="nfc_footer">📡 Carta accesible vía NFC · Consulta cualquier duda en barra</p>
       </footer>
     </main>
 
-    <!-- Bottom Thumb-Zone Order Summary Bar -->
-    <div id="order-bar"
-      class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 px-page-margin pb-gutter-md pt-gutter-sm bg-light-surface border-t border-light-outline-variant flex items-center justify-between gap-gutter-md">
-      <div class="flex items-center gap-gutter-sm">
-        <span
-          class="w-9 h-9 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center font-body text-label-lg tabular-nums"
-          id="order-count">0</span>
+    <!-- Bottom Order Summary Bar -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 px-4 py-3 bg-ivory-cream/95 backdrop-blur-md border-t border-[#E6DCD2] flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span id="order-count" class="w-9 h-9 rounded-full bg-[#FFEDE4] text-roasted-coffee font-bold text-sm flex items-center justify-center tabular-nums">0</span>
         <div>
-          <p data-i18n="order_label" data-design-text-token="label-md"
-            class="font-body text-label-md text-light-on-surface">Lista para barra</p>
-          <p id="order-total" data-design-text-token="body-sm"
-            class="font-body text-body-sm text-light-on-surface-variant tabular-nums">0,00 €</p>
+          <p data-i18n="order_label" class="text-xs font-semibold">Lista para barra</p>
+          <p id="order-total" class="text-xs text-[#6E625B] tabular-nums">0,00 €</p>
         </div>
       </div>
-      <button type="button"
-        class="min-h-[44px] px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-body text-label-lg">
+      <button type="button" onclick="clearOrder()" class="px-4 py-2.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold">
         <span data-i18n="show_bar">Enseñar en barra</span>
       </button>
     </div>
-
-    <!-- Interactive 3-State AR "Ver en tu mesa" Experience -->
-    <div id="modal-3d" role="dialog" aria-modal="true" aria-labelledby="ar-perm-title"
-      class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center">
-
-      <!-- STATE 1: CAMERA PERMISSION PRE-PROMPT -->
-      <div id="ar-state-permission"
-        class="w-[92%] max-w-sm rounded-2xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-2xl p-5 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <div class="w-11 h-11 rounded-full bg-[#FFEDE4] text-[#6F4E37] flex items-center justify-center">
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">view_in_ar</span>
-          </div>
-          <div
-            class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant p-0.5">
-            <button type="button" onclick="setARLang('es')"
-              class="ar-lang-es px-2.5 py-1 rounded-full bg-[#6F4E37] text-white font-body text-label-sm">ES</button>
-            <button type="button" onclick="setARLang('en')"
-              class="ar-lang-en px-2.5 py-1 rounded-full text-light-on-surface-variant font-body text-label-sm">EN</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <h3 id="ar-perm-title" class="font-headline text-headline-md text-light-on-surface">Ver plato en tu mesa (3D /
-            AR)</h3>
-          <p id="ar-perm-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Necesitamos activar tu cámara para colocar el plato en 3D sobre tu mesa real y que puedas moverte alrededor
-            de él.
-          </p>
-        </div>
-
-        <div
-          class="rounded-xl bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 flex items-center gap-2.5">
-          <span class="material-symbols-outlined text-lg text-[#D97706] shrink-0"
-            aria-hidden="true">verified_user</span>
-          <span id="ar-perm-privacy" class="font-body text-body-sm text-light-on-surface">La imagen de tu mesa no se
-            graba ni se guarda.</span>
-        </div>
-
-        <div class="flex flex-col gap-2 pt-1">
-          <button type="button" onclick="requestARCamera()"
-            class="w-full min-h-[48px] rounded-full bg-[#6F4E37] text-white font-body text-label-lg flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-transform">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">photo_camera</span>
-            <span id="ar-perm-cta">Activar cámara</span>
-          </button>
-          <button type="button" onclick="close3DModal()"
-            class="w-full min-h-[44px] rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-body text-label-md">
-            <span id="ar-perm-back">Volver al plato</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- STATE 2 & 3B: LIVE AR CAMERA / INTERACTIVE 3D STAGE (VistaMenuAR Layout) -->
-      <div id="ar-state-stage" class="hidden fixed inset-0 w-screen h-screen bg-black overflow-hidden select-none z-50"
-        style="touch-action: none;">
-        <!-- 1. Fondo de video de la cámara -->
-        <video id="ar-camera-video" autoplay playsinline muted
-          class="hidden absolute inset-0 w-full h-full object-cover" style="z-index: 1;"></video>
-
-        <!-- Fondo alternativo sin cámara -->
-        <div id="ar-studio-bg" class="hidden absolute inset-0 pointer-events-none"
-          style="z-index: 1; background: radial-gradient(circle at 50% 42%, #4a3728 0%, #1d1611 72%, #120d0a 100%);">
-        </div>
-
-        <!-- Oscurecedor sutil para la cámara -->
-        <div class="absolute inset-0 pointer-events-none"
-          style="z-index: 2; background: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 25%, rgba(0,0,0,0) 70%, rgba(0,0,0,0.5) 100%);">
-        </div>
-
-        <!-- 2. Barra Superior (Controles rápidos) -->
-        <header class="absolute top-4 left-4 right-4 flex items-center justify-between" style="z-index: 10;">
-          <div class="flex items-center gap-1 p-1 rounded-full bg-black/50 backdrop-blur-md">
-            <button type="button" onclick="setARLang('es')"
-              class="ar-lang-es px-3 py-1.5 rounded-full bg-[#6F4E37] text-white font-body text-xs font-bold border-none cursor-pointer">ES</button>
-            <button type="button" onclick="setARLang('en')"
-              class="ar-lang-en px-3 py-1.5 rounded-full text-white font-body text-xs font-bold border-none cursor-pointer">EN</button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <button id="ar-switch-cam-btn" type="button" onclick="switchARCamera()"
-              class="px-3 h-9 rounded-full bg-black/60 backdrop-blur-md text-white font-body text-xs font-semibold flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">cameraswitch</span>
-              <span id="ar-switch-cam-label">Cambiar cámara</span>
-            </button>
-            <button type="button" onclick="close3DModal()" aria-label="Cerrar"
-              class="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white text-lg flex items-center justify-center">✕</button>
-          </div>
-        </header>
-
-        <!-- Indicador de ayuda superior -->
-        <div id="ar-scan-banner"
-          class="absolute top-[72px] left-1/2 -translate-x-1/2 bg-black/65 text-white px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap backdrop-blur-sm shadow-md pointer-events-none transition-opacity duration-300"
-          style="z-index: 10;">
-          <span id="ar-scan-text">📍 Apunta a tu mesa y mueve el objeto con un dedo</span>
-        </div>
-
-        <!-- 3. Visor 3D Real (<model-viewer>) -->
-        <div id="modal-3d-stage" class="absolute left-0 right-0 flex justify-center items-center"
-          style="top: 12%; bottom: 220px; z-index: 5;">
-          <div id="ar-glb-status" class="hidden absolute flex flex-col items-center gap-3 pointer-events-none"
-            style="z-index: 6;">
-            <div id="ar-glb-status-icon"
-              class="w-8 h-8 rounded-full border-[3px] border-white/30 border-t-[#D97706] animate-spin"></div>
-            <span id="ar-glb-status-text" class="text-white text-sm drop-shadow">Cargando plato 3D...</span>
-          </div>
-
-          <div id="ar-mv-wrapper"
-            class="w-full h-full flex items-center justify-center transition-transform duration-150"
-            style="transform: translate(0px, 0px) scale(1);">
-            <model-viewer id="ar-model-viewer" ios-src="/models/batidos_3d.usdz" alt="Modelo 3D del plato" ar
-              ar-modes="webxr scene-viewer quick-look" camera-controls auto-rotate rotation-per-second="15deg"
-              shadow-intensity="1.5" shadow-softness="0.7" exposure="1.2" camera-orbit="0deg 70deg 1.2m"
-              min-camera-orbit="auto auto 0.6m" max-camera-orbit="auto auto 2m" loading="eager" reveal="auto"
-              style="width: 100%; height: 100%; background-color: transparent; outline: none; --poster-color: transparent;">
-              <button slot="ar-button"
-                class="absolute bottom-5 left-1/2 -translate-x-1/2 bg-[#D97706] text-white border-none px-6 py-3 rounded-full text-sm font-bold shadow-lg flex items-center gap-2 whitespace-nowrap cursor-pointer"
-                style="z-index: 15;">
-                <span>📷</span>
-                <span id="ar-native-btn-text">Ver en mi mesa (AR)</span>
-              </button>
-            </model-viewer>
-          </div>
-        </div>
-
-        <!-- 4. Barra Inferior de Información del Plato + Selector rápido -->
-        <footer class="absolute bottom-4 left-4 right-4 bg-white/95 rounded-[20px] px-4 py-3.5 shadow-2xl backdrop-blur-md" style="z-index: 10;">
-          <div id="ar-quick-switcher" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
-            <button type="button" onclick="switchARDish(&#39;Desayuno sin Zumo&#39;, &#39;3,40 €&#39;, 3.40)" class="ar-dish-pill px-3 py-1 rounded-full bg-[#F4F0EA] text-[#231F1E] text-[11px] font-semibold whitespace-nowrap">Desayuno sin Zumo</button>
-            <button type="button" onclick="switchARDish(&#39;Tabla de Bocadillos Ibéricos&#39;, &#39;6,50 €&#39;, 6.50)" class="ar-dish-pill px-3 py-1 rounded-full bg-[#F4F0EA] text-[#231F1E] text-[11px] font-semibold whitespace-nowrap">Tabla de Bocadillos Ibéricos</button>
-            <button type="button" onclick="switchARDish(&#39;Desayuno con Zumo&#39;, &#39;4,40 €&#39;, 4.40)" class="ar-dish-pill px-3 py-1 rounded-full bg-[#F4F0EA] text-[#231F1E] text-[11px] font-semibold whitespace-nowrap">Desayuno con Zumo</button>
-          </div>
-          <div class="flex justify-between items-baseline gap-2 mb-1">
-            <h2 id="modal-3d-title" class="m-0 text-base font-bold text-[#231F1E] truncate">Desayuno sin Zumo</h2>
-            <span id="modal-3d-price" class="text-base font-bold text-[#6F4E37] shrink-0 tabular-nums">3,40 €</span>
-          </div>
-          <p id="modal-3d-desc" class="m-0 mb-2.5 text-[13px] text-[#555] leading-snug line-clamp-2">
-            Café caliente y tostada de pan con tomate triturado y aceite (sin zumo).
-          </p>
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex gap-2 flex-wrap">
-              <span id="ar-allergen-badge" class="bg-[#FEF3C7] text-[#92400E] px-2.5 py-1 rounded-md text-[11px] font-semibold">⚠️ Gluten · Lácteos</span>
-            </div>
-            <button type="button" onclick="addCurrent3DToOrder()"
-              class="px-4 py-2 rounded-full bg-[#6F4E37] text-white text-xs font-bold shrink-0">
-              <span id="ar-add-label">Añadir a mi pedido</span>
-            </button>
-          </div>
-        </footer>
-      </div>
-
-      <!-- STATE 3: PERMISSION DENIED / NO AR SUPPORT -->
-      <div id="ar-state-denied"
-        class="hidden w-[92%] max-w-sm rounded-2xl bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-2xl p-5 flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <div class="w-11 h-11 rounded-full bg-[#FFDCC3] text-[#904D00] flex items-center justify-center">
-            <span class="material-symbols-outlined text-2xl" aria-hidden="true">no_photography</span>
-          </div>
-          <div
-            class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant p-0.5">
-            <button type="button" onclick="setARLang('es')"
-              class="ar-lang-es px-2.5 py-1 rounded-full bg-[#6F4E37] text-white font-body text-label-sm">ES</button>
-            <button type="button" onclick="setARLang('en')"
-              class="ar-lang-en px-2.5 py-1 rounded-full text-light-on-surface-variant font-body text-label-sm">EN</button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1.5">
-          <h3 id="ar-denied-title" class="font-headline text-headline-md text-light-on-surface">Cámara no disponible
-          </h3>
-          <p id="ar-denied-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty">
-            Para ver el plato sobre tu mesa, permite el acceso a la cámara en los ajustes de tu navegador (icono del
-            candado junto a la dirección web) o explora la vista 3D interactiva.
-          </p>
-        </div>
-
-        <div class="flex flex-col gap-2">
-          <button type="button" onclick="enterFallback3D()"
-            class="w-full min-h-[48px] rounded-full bg-[#6F4E37] text-white font-body text-label-lg flex items-center justify-center gap-2">
-            <span class="material-symbols-outlined text-xl" aria-hidden="true">3d_rotation</span>
-            <span id="ar-denied-fallback">Ver en 3D sin cámara</span>
-          </button>
-          <button type="button" onclick="requestARCamera()"
-            class="w-full min-h-[44px] rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-body text-label-md">
-            <span id="ar-denied-retry">Reintentar cámara</span>
-          </button>
-          <button type="button" onclick="close3DModal()"
-            class="w-full min-h-[40px] rounded-full text-light-on-surface-variant font-body text-label-md">
-            <span id="ar-denied-close">Volver al menú</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <script>
     const i18n = {
       es: {
+        allergens_btn: 'Alérgenos', filter_title: 'Filtrar carta (ocultar platos con):', clear: 'Limpiar',
         cat_desayunos: 'Desayunos', cat_bebidas: 'Bebidas Calientes', cat_salados: 'Salados',
         cat_caseros: 'Platos Caseros', cat_bocadillos: 'Bocadillos', cat_brunch: 'Brunch', cat_batidos: 'Batidos',
-        morning_hours: 'Hasta las 12:30', ver_3d: 'Ver en 3D', personalizar: 'Personalizar',
-        d_zumo_title: 'Desayuno con Zumo', d_zumo_desc: 'Café, zumo de naranja y bollería o tostada de pan (con tomate o mermelada y mantequilla).',
-        d_sinzumo_title: 'Desayuno sin Zumo', d_sinzumo_desc: 'Café y bollería o tostada de pan (con tomate o mermelada y mantequilla).',
-        b_cafe_title: 'Café', b_cafe_desc: 'Expresso, Solo, Americano, Cortado, Descafeinado máquina, Descafeinado sobre.',
-        b_capp_desc: 'Espresso doble con crema de leche sedosa y cacao, o café bombón con leche condensada.',
-        b_inf_title: 'Infusiones', b_inf_desc: 'Manzanilla, Té verde, Té rojo, Té Negro, Menta poleo, Tila.',
-        b_infesp_title: 'Infusiones Especiales', b_infesp_desc: 'Rooibos Tropical, Té Rojo Pu-erh mañana, Té Negro Chai, Té verde con hierbabuena, Frutos del bosque, Té negro inglés.',
-        b_choc_title: 'Chocolate',
-        s_jamon_title: 'Tostada de Jamón Serrano', s_jamon_desc: 'Pan crujiente con tomate natural rallado, aceite de oliva virgen extra y jamón serrano.',
-        s_atun_title: 'Tostada de Atún y Aguacate', s_atun_desc: 'Aguacate fresco laminado, atún claro y un toque de aceite de oliva sobre pan artesano.',
-        s_pavo_title: 'Tostada de Tomate y Jamón de Pavo', s_salmon_title: 'Tostada de Salmón',
-        s_comp_title: 'Complementos adicionales', s_comp_desc: 'Aguacate, huevo, etc.', a_consultar: 'Configurable',
-        c_empanadas_title: 'Empanadas Colombianas', c_empanadas_desc: 'Crujientes empanadas de maíz rellenas al estilo tradicional, servidas con lima y ají.',
-        c_tamal_title: 'Tamal Latino', c_tamal_desc: 'Receta casera envuelta en hoja de plátano y cocida al vapor.',
-        brunch_title: 'Brunch La Alegría', brunch_desc: 'Café, zumo, aguacate, huevos y pan.',
-        batidos_sub: 'Fruta natural', allergen_title: 'Filtrar por alérgenos', clear: 'Limpiar',
+        morning_hours: 'Hasta las 12:30',
+        d_zumo_t: 'Desayuno con Zumo', d_zumo_d: 'Café, zumo de naranja y bollería o tostada de pan (con tomate o mermelada y mantequilla).',
+        d_sin_t: 'Desayuno sin Zumo', d_sin_d: 'Café y bollería o tostada de pan (con tomate o mermelada y mantequilla).',
+        b_cafe_t: 'Café', b_cafe_d: 'Expresso, Solo, Americano, Cortado, Descafeinado máquina, Descafeinado sobre.',
+        b_capp_t: 'Cappuccino / Bombón', b_capp_d: 'Cappuccino con crema de leche y cacao (3,00 €) o Café Bombón con leche condensada (2,70 €).',
+        b_inf_t: 'Infusiones', b_inf_d: 'Manzanilla, Té verde, Té rojo, Té Negro, Menta poleo, Tila.',
+        b_infesp_t: 'Infusiones Especiales', b_infesp_d: 'Rooibos Tropical, Té Rojo Pu-erh mañana, Té Negro Chai, Té verde con hierbabuena, Frutos del bosque, Té negro inglés.',
+        b_choc_t: 'Chocolate', b_choc_d: 'Chocolate caliente tradicional a la taza.',
+        s_jamon_t: 'Tostada de Jamón Serrano', s_jamon_d: 'Pan crujiente con tomate natural rallado, AOVE y jamón serrano.',
+        s_pavo_t: 'Tostada de Tomate y Jamón de Pavo', s_pavo_d: 'Tomate natural triturado, aceite de oliva y jamón de pavo.',
+        s_atun_t: 'Tostada de Atún y Aguacate', s_atun_d: 'Aguacate laminado, atún claro y aceite de oliva sobre pan artesano.',
+        s_salmon_t: 'Tostada de Salmón', s_salmon_d: 'Salmón ahumado sobre pan tostado artesanal.',
+        s_comp_t: 'Complementos adicionales', s_comp_d: 'Aguacate, huevo, etc.', configurable: 'A consultar',
+        c_sand_t: 'Sandwich mixto', c_sand_d: 'Jamón y queso fundido a la plancha.',
+        c_sandh_t: 'Sandwich mixto con huevo', c_sandh_d: 'Con huevo a la plancha recién hecho.',
+        c_tortf_t: 'Tortilla Francesa', c_tortf_d: 'Elaborada al momento.',
+        c_crois_t: 'Croissant mixto', c_crois_d: 'Crujiente croissant tostado con jamón y queso.',
+        c_pincho_t: 'Pincho de tortilla', c_pincho_d: 'Tortilla española casera.',
+        c_emp_t: 'Empanadas colombianas', c_emp_d: 'Crujientes de maíz con lima y ají.',
+        c_hum_t: 'Humitas caseras', c_hum_d: 'Maíz tierno artesanal al vapor.',
+        c_tamal_t: 'Tamal latino', c_tamal_d: 'Receta tradicional envuelta en hoja de plátano.',
+        boc_jamon: 'Jamón', boc_chorizo: 'Chorizo ibérico', boc_salchichon: 'Salchichón ibérico',
+        boc_queso: 'Queso', boc_atun: 'Atún', boc_salmon: 'Salmón', boc_pavo: 'Jamón de pavo', boc_tortilla: 'Tortilla',
+        brunch_t: 'Brunch La Alegría', brunch_d: 'Café, zumo, aguacate, huevos y pan.',
+        batidos_sub: 'Fruta natural', add_btn: 'Añadir',
+        alg_dairy: 'Lácteos', alg_fish: 'Gluten · Pescado', alg_egg: 'Huevo',
         order_label: 'Lista para barra', show_bar: 'Enseñar en barra',
-        nfc_footer: 'Carta accesible vía NFC en tu mesa · Toca el icono 3D para explorar los platos en detalle'
+        nfc_footer: '📡 Carta accesible vía NFC · Consulta cualquier duda en barra'
       },
       en: {
+        allergens_btn: 'Allergens', filter_title: 'Filter menu (hide dishes with):', clear: 'Clear',
         cat_desayunos: 'Breakfast', cat_bebidas: 'Hot Drinks', cat_salados: 'Savory Toasts',
         cat_caseros: 'Homemade', cat_bocadillos: 'Sandwiches', cat_brunch: 'Brunch', cat_batidos: 'Smoothies',
-        morning_hours: 'Until 12:30', ver_3d: 'View in 3D', personalizar: 'Customize',
-        d_zumo_title: 'Breakfast with Juice', d_zumo_desc: 'Coffee, fresh orange juice and pastry or toasted bread (with tomato or jam & butter).',
-        d_sinzumo_title: 'Breakfast without Juice', d_sinzumo_desc: 'Coffee and pastry or toasted bread (with tomato or jam & butter).',
-        b_cafe_title: 'Coffee', b_cafe_desc: 'Espresso, Black, Americano, Cortado, Decaf machine, Decaf sachet.',
-        b_capp_desc: 'Double espresso with velvety milk foam and cocoa, or Bombón with condensed milk.',
-        b_inf_title: 'Herbal Teas', b_inf_desc: 'Chamomile, Green tea, Red tea, Black tea, Pennyroyal mint, Linden.',
-        b_infesp_title: 'Specialty Teas', b_infesp_desc: 'Tropical Rooibos, Morning Pu-erh, Chai Black Tea, Green Mint, Forest Berries, English Breakfast.',
-        b_choc_title: 'Hot Chocolate',
-        s_jamon_title: 'Serrano Ham Toast', s_jamon_desc: 'Crispy artisan bread with grated tomato, extra virgin olive oil and Serrano ham.',
-        s_atun_title: 'Tuna & Avocado Toast', s_atun_desc: 'Fresh sliced avocado, flaky tuna and olive oil on toasted artisan bread.',
-        s_pavo_title: 'Tomato & Turkey Ham Toast', s_salmon_title: 'Smoked Salmon Toast',
-        s_comp_title: 'Extra Toppings', s_comp_desc: 'Avocado, egg, etc.', a_consultar: 'Customizable',
-        c_empanadas_title: 'Colombian Empanadas', c_empanadas_desc: 'Crispy golden corn empanadas served with fresh lime and ají sauce.',
-        c_tamal_title: 'Latin American Tamal', c_tamal_desc: 'Homemade recipe steamed in a banana leaf.',
-        brunch_title: 'La Alegría Brunch', brunch_desc: 'Coffee, fresh juice, avocado, eggs and artisan bread.',
-        batidos_sub: 'Fresh fruit', allergen_title: 'Filter by allergens', clear: 'Clear',
+        morning_hours: 'Until 12:30',
+        d_zumo_t: 'Breakfast with Juice', d_zumo_d: 'Coffee, orange juice and pastry or toasted bread (with tomato or jam & butter).',
+        d_sin_t: 'Breakfast without Juice', d_sin_d: 'Coffee and pastry or toasted bread (with tomato or jam & butter).',
+        b_cafe_t: 'Coffee', b_cafe_d: 'Espresso, Black, Americano, Cortado, Decaf machine, Decaf sachet.',
+        b_capp_t: 'Cappuccino / Bombón', b_capp_d: 'Cappuccino with milk foam and cocoa (€3.00) or Bombón with condensed milk (€2.70).',
+        b_inf_t: 'Herbal Teas', b_inf_d: 'Chamomile, Green tea, Red tea, Black tea, Pennyroyal mint, Linden.',
+        b_infesp_t: 'Specialty Teas', b_infesp_d: 'Tropical Rooibos, Morning Pu-erh, Chai Black Tea, Green Mint, Forest Berries, English Breakfast.',
+        b_choc_t: 'Hot Chocolate', b_choc_d: 'Traditional hot chocolate.',
+        s_jamon_t: 'Serrano Ham Toast', s_jamon_d: 'Crispy bread with grated tomato, extra virgin olive oil and Serrano ham.',
+        s_pavo_t: 'Tomato & Turkey Ham Toast', s_pavo_d: 'Crushed tomato, olive oil and turkey ham.',
+        s_atun_t: 'Tuna & Avocado Toast', s_atun_d: 'Sliced avocado, tuna and olive oil on artisan bread.',
+        s_salmon_t: 'Smoked Salmon Toast', s_salmon_d: 'Smoked salmon on toasted artisan bread.',
+        s_comp_t: 'Extra Toppings', s_comp_d: 'Avocado, egg, etc.', configurable: 'Ask staff',
+        c_sand_t: 'Ham & Cheese Sandwich', c_sand_d: 'Grilled ham and melted cheese.',
+        c_sandh_t: 'Ham & Cheese with Egg', c_sandh_d: 'With freshly grilled egg.',
+        c_tortf_t: 'French Omelette', c_tortf_d: 'Cooked to order.',
+        c_crois_t: 'Ham & Cheese Croissant', c_crois_d: 'Crispy toasted croissant with ham and cheese.',
+        c_pincho_t: 'Spanish Omelette Slice', c_pincho_d: 'Homemade Spanish potato omelette.',
+        c_emp_t: 'Colombian Empanadas', c_emp_d: 'Crispy corn empanadas with lime and ají.',
+        c_hum_t: 'Homemade Humitas', c_hum_d: 'Steamed sweet corn cakes.',
+        c_tamal_t: 'Latin American Tamal', c_tamal_d: 'Traditional recipe steamed in banana leaf.',
+        boc_jamon: 'Serrano Ham', boc_chorizo: 'Ibérico Chorizo', boc_salchichon: 'Ibérico Salchichón',
+        boc_queso: 'Cheese', boc_atun: 'Tuna', boc_salmon: 'Salmon', boc_pavo: 'Turkey Ham', boc_tortilla: 'Omelette',
+        brunch_t: 'La Alegría Brunch', brunch_d: 'Coffee, juice, avocado, eggs and bread.',
+        batidos_sub: 'Fresh fruit', add_btn: 'Add',
+        alg_dairy: 'Dairy', alg_fish: 'Gluten · Fish', alg_egg: 'Egg',
         order_label: 'Bar order list', show_bar: 'Show at counter',
-        nfc_footer: 'Menu accessed via table NFC · Tap the 3D icon to explore dishes in detail'
+        nfc_footer: '📡 Menu via NFC · Ask our staff for any dietary needs'
       }
     };
 
     let orderCount = 0;
     let orderTotal = 0;
+    const activeFilters = new Set();
 
     function setLang(lang) {
       document.documentElement.lang = lang;
-      const esBtn = document.getElementById('lang-es');
-      const enBtn = document.getElementById('lang-en');
-      if (lang === 'es') {
-        esBtn.classList.add('bg-light-primary', 'text-light-on-primary');
-        esBtn.classList.remove('text-light-on-surface-variant');
-        enBtn.classList.remove('bg-light-primary', 'text-light-on-primary');
-        enBtn.classList.add('text-light-on-surface-variant');
-      } else {
-        enBtn.classList.add('bg-light-primary', 'text-light-on-primary');
-        enBtn.classList.remove('text-light-on-surface-variant');
-        esBtn.classList.remove('bg-light-primary', 'text-light-on-primary');
-        esBtn.classList.add('text-light-on-surface-variant');
-      }
+      const es = document.getElementById('lang-es');
+      const en = document.getElementById('lang-en');
+      es.className = lang === 'es' ? 'px-2.5 py-1 rounded-full bg-roasted-coffee text-white text-xs font-semibold' : 'px-2.5 py-1 rounded-full text-[#5A4E47] text-xs font-semibold';
+      en.className = lang === 'en' ? 'px-2.5 py-1 rounded-full bg-roasted-coffee text-white text-xs font-semibold' : 'px-2.5 py-1 rounded-full text-[#5A4E47] text-xs font-semibold';
       document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) el.textContent = i18n[lang][key];
+        const k = el.getAttribute('data-i18n');
+        if (i18n[lang][k]) el.textContent = i18n[lang][k];
       });
     }
 
     function jumpTo(id, btn) {
-      document.querySelectorAll('.cat-tab').forEach(t => {
-        t.setAttribute('aria-selected', 'false');
-        t.classList.remove('bg-light-primary', 'text-light-on-primary');
-        t.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface-variant', 'border', 'border-light-outline-variant');
+      document.querySelectorAll('.cat-tab').forEach(b => {
+        b.className = 'cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-white border border-[#DFD3C7] text-[#5A4E47] text-xs font-semibold flex items-center gap-1.5';
       });
-      btn.setAttribute('aria-selected', 'true');
-      btn.classList.add('bg-light-primary', 'text-light-on-primary');
-      btn.classList.remove('bg-light-surface-container-lowest', 'text-light-on-surface-variant', 'border', 'border-light-outline-variant');
+      btn.className = 'cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold flex items-center gap-1.5';
       document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function toggleAllergenBanner() {
-      document.getElementById('allergen-strip').classList.toggle('hidden');
+    function toggleAllergens() {
+      document.getElementById('allergen-bar').classList.toggle('hidden');
     }
 
-    function toggleAllergenChip(btn) {
-      const active = btn.getAttribute('aria-pressed') === 'true';
-      btn.setAttribute('aria-pressed', String(!active));
-      btn.classList.toggle('bg-light-primary', !active);
-      btn.classList.toggle('text-light-on-primary', !active);
-      btn.classList.toggle('bg-light-surface-container-lowest', active);
-      btn.classList.toggle('text-light-on-surface', active);
+    function applyFilters() {
+      document.querySelectorAll('.dish-card').forEach(card => {
+        const list = (card.getAttribute('data-allergens') || '').split(',').filter(Boolean);
+        let hide = false;
+        if (activeFilters.has('vegano')) {
+          if (!list.includes('vegano')) hide = true;
+        }
+        for (const f of activeFilters) {
+          if (f !== 'vegano' && list.includes(f)) hide = true;
+        }
+        card.classList.toggle('hidden', hide);
+      });
+    }
+
+    function toggleFilter(btn) {
+      const f = btn.getAttribute('data-filter');
+      if (activeFilters.has(f)) {
+        activeFilters.delete(f);
+        btn.className = 'filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium';
+      } else {
+        activeFilters.add(f);
+        btn.className = 'filter-chip px-2.5 py-1 rounded-full bg-roasted-coffee text-white border border-roasted-coffee text-[11px] font-medium';
+      }
+      applyFilters();
     }
 
     function clearAllergens() {
-      document.querySelectorAll('.allergen-chip').forEach(btn => {
-        btn.setAttribute('aria-pressed', 'false');
-        btn.classList.remove('bg-light-primary', 'text-light-on-primary');
-        btn.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface');
+      activeFilters.clear();
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.className = 'filter-chip px-2.5 py-1 rounded-full bg-white border border-[#DFD3C7] text-[11px] font-medium';
       });
+      applyFilters();
     }
 
     function addToOrder(name, price) {
@@ -1389,375 +591,13 @@
       document.getElementById('order-total').textContent = orderTotal.toFixed(2).replace('.', ',') + ' €';
     }
 
-    // Dish catalog config: glbUrl (string or null) + photoUrl + ES/EN translations
-    const DISH_CATALOG = {
-      'Tabla de Bocadillos Ibéricos': {
-        en: 'Spanish Ibérico Sandwiches Board',
-        descEs: 'Dos bocadillos artesanales en pan rústico: uno de jamón serrano con queso y rúcula, y otro de salchichón ibérico, acompañados de aceitunas.',
-        descEn: 'Two artisanal sandwiches on rustic bread: one with cured serrano ham, cheese, and arugula, and one with Iberian salchichón, served with olives.',
-        glbUrl: '/models/bocadillos.glb',
-        photoUrl: '../bocadillos_artesanales/screen.jpeg',
-        allergensEs: 'Gluten · Lácteos',
-        allergensEn: 'Gluten · Dairy'
-      },
-      'Desayuno con Zumo': {
-        en: 'Breakfast with Juice',
-        glbUrl: '/models/desayuno-zumo.glb',
-        photoUrl: '../brunch_la_alegr_a/screen.jpeg',
-        allergensEs: 'Gluten',
-        allergensEn: 'Gluten'
-      },
-      'Desayuno sin Zumo': {
-        en: 'Breakfast without Juice',
-        descEs: 'Café caliente y tostada de pan con tomate triturado y aceite (sin zumo).',
-        descEn: 'Hot coffee and toasted bread with crushed tomato and olive oil (no juice).',
-        glbUrl: '/models/desayuno-sin-zumo.glb',
-        photoUrl: '../desayuno_sin_zumo/screen.jpeg',
-        allergensEs: 'Gluten · Lácteos',
-        allergensEn: 'Gluten · Dairy'
-      },
-      'Café': {
-        en: 'Coffee',
-        glbUrl: null,
-        photoUrl: '../caf_espresso_y_cortado/screen.jpeg',
-        allergensEs: 'Sin alérgenos principales',
-        allergensEn: 'No main allergens'
-      },
-      'Cappuccino / Bombón': {
-        en: 'Cappuccino / Bombón',
-        glbUrl: null,
-        photoUrl: '../cappuccino/screen.jpeg',
-        allergensEs: 'Lácteos',
-        allergensEn: 'Dairy'
-      },
-      'Infusiones': {
-        en: 'Herbal Teas',
-        glbUrl: null,
-        photoUrl: '../infusiones_y_t_s/screen.jpeg',
-        allergensEs: 'Sin alérgenos',
-        allergensEn: 'Allergen-free'
-      },
-      'Infusiones Especiales': {
-        en: 'Specialty Teas',
-        glbUrl: null,
-        photoUrl: '../infusiones_y_t_s/screen.jpeg',
-        allergensEs: 'Sin alérgenos',
-        allergensEn: 'Allergen-free'
-      },
-      'Chocolate': {
-        en: 'Hot Chocolate',
-        glbUrl: null,
-        photoUrl: '../chocolate_caliente/screen.jpeg',
-        allergensEs: 'Lácteos',
-        allergensEn: 'Dairy'
-      },
-      'Tostada de Jamón Serrano': {
-        en: 'Serrano Ham Toast',
-        glbUrl: null,
-        photoUrl: '../tostada_de_jam_n_serrano/screen.jpeg',
-        allergensEs: 'Gluten',
-        allergensEn: 'Gluten'
-      },
-      'Tostada de Atún y Aguacate': {
-        en: 'Tuna & Avocado Toast',
-        glbUrl: null,
-        photoUrl: '../tostada_de_at_n_y_aguacate/screen.jpeg',
-        allergensEs: 'Gluten · Pescado',
-        allergensEn: 'Gluten · Fish'
-      },
-      'Tostada de Tomate y Jamón de Pavo': {
-        en: 'Tomato & Turkey Ham Toast',
-        glbUrl: null,
-        photoUrl: '../tostada_de_tomate_y_jam_n_de_pavo/screen.jpeg',
-        allergensEs: 'Gluten',
-        allergensEn: 'Gluten'
-      },
-      'Tostada de Salmón': {
-        en: 'Smoked Salmon Toast',
-        glbUrl: null,
-        photoUrl: '../tostada_de_salm_n/screen.jpeg',
-        allergensEs: 'Gluten · Pescado',
-        allergensEn: 'Gluten · Fish'
-      },
-      'Empanadas Colombianas': {
-        en: 'Colombian Empanadas',
-        glbUrl: null,
-        photoUrl: '../empanadas_colombianas/screen.jpeg',
-        allergensEs: 'Gluten',
-        allergensEn: 'Gluten'
-      },
-      'Tamal Latino': {
-        en: 'Latin American Tamal',
-        glbUrl: null,
-        photoUrl: '../tamal_latino/screen.jpeg',
-        allergensEs: 'Consultar alérgenos',
-        allergensEn: 'Ask staff'
-      },
-      'Brunch La Alegría': {
-        en: 'La Alegría Brunch',
-        glbUrl: '/models/desayuno-zumo.glb',
-        photoUrl: '../brunch_la_alegr_a/screen.jpeg',
-        allergensEs: 'Gluten · Huevo',
-        allergensEn: 'Gluten · Egg'
-      }
-    };
-
-    const DEFAULT_GLB_URL = '/models/desayuno-zumo.glb';
-    let arStream = null, currentFacing = 'environment';
-    let current3DItem = { title: '', price: '', numericPrice: 0, glbUrl: DEFAULT_GLB_URL };
-    let arLang = 'es', scanTimer = null;
-    let mvScale = 1, mvPosX = 0, mvPosY = 0;
-
-    const arTexts = {
-      es: {
-        permTitle: 'Ver plato en tu mesa (3D / AR)',
-        permDesc: 'Necesitamos activar tu cámara para colocar el plato sobre tu mesa real y que puedas verlo en tamaño real.',
-        permPrivacy: 'La imagen de tu mesa no se graba ni se guarda.',
-        permCta: 'Activar cámara',
-        permBack: 'Volver al plato',
-        switchCam: 'Cambiar cámara',
-        scanText: '📍 Apunta a tu mesa y mueve el objeto con un dedo',
-        recenter: 'Recentrar',
-        add: 'Añadir a mi pedido',
-        deniedTitle: 'Cámara no disponible',
-        deniedDesc: 'Para ver el plato sobre tu mesa, permite el acceso a la cámara en los ajustes de tu navegador (icono del candado junto a la dirección web) o explora la vista previa sin cámara.',
-        deniedFallback: 'Ver plato sin cámara',
-        deniedRetry: 'Reintentar cámara',
-        deniedClose: 'Volver al menú'
-      },
-      en: {
-        permTitle: 'See dish on your table (3D / AR)',
-        permDesc: 'We need camera access to place the dish on your real table so you can preview it at real scale.',
-        permPrivacy: 'Your camera view is not recorded or saved.',
-        permCta: 'Enable Camera',
-        permBack: 'Back to Dish',
-        switchCam: 'Switch camera',
-        scanText: '📍 Point at your table and drag to move the item',
-        recenter: 'Recenter',
-        add: 'Add to my order',
-        deniedTitle: 'Camera unavailable',
-        deniedDesc: 'To see the dish on your table, allow camera access in your browser settings (lock icon next to the URL) or explore the preview without camera.',
-        deniedFallback: 'View dish without camera',
-        deniedRetry: 'Retry Camera',
-        deniedClose: 'Back to menu'
-      }
-    };
-
-    const arVideo = document.getElementById('ar-camera-video');
-    const arStudioBg = document.getElementById('ar-studio-bg');
-    const arScanBanner = document.getElementById('ar-scan-banner');
-    const mvEl = document.getElementById('ar-model-viewer');
-    const mvWrapper = document.getElementById('ar-mv-wrapper');
-
-    function updateMVTransform() {
-      mvWrapper.style.transform = `translate(${mvPosX}px, ${mvPosY}px) scale(${mvScale})`;
-    }
-
-    function getDishInfo(title) {
-      const entry = DISH_CATALOG[title];
-      if (entry) return entry;
-      const t = title.toLowerCase();
-      let allergensEs = 'Consultar alérgenos', allergensEn = 'Ask staff';
-      if (t.includes('salmón') || t.includes('atún')) { allergensEs = 'Gluten · Pescado'; allergensEn = 'Gluten · Fish'; }
-      else if (t.includes('tortilla') || t.includes('huevo')) { allergensEs = 'Gluten · Huevo'; allergensEn = 'Gluten · Egg'; }
-      else if (t.includes('queso') || t.includes('croissant') || t.includes('sandwich')) { allergensEs = 'Gluten · Lácteos'; allergensEn = 'Gluten · Dairy'; }
-      else if (t.includes('tostada') || t.includes('bocadillo')) { allergensEs = 'Gluten'; allergensEn = 'Gluten'; }
-      else if (t.includes('batido')) { allergensEs = 'Fruta natural'; allergensEn = 'Fresh fruit'; }
-      const glbUrl = t.includes('bocadillo') ? '/models/bocadillos.glb' : (t.includes('batido') ? '/models/batidos_3d.glb' : DEFAULT_GLB_URL);
-      return { en: title, glbUrl, photoUrl: current3DItem.photoUrl, allergensEs, allergensEn };
-    }
-
-    function updateARDishLabels() {
-      const info = getDishInfo(current3DItem.title);
-      document.getElementById('modal-3d-title').textContent = arLang === 'en' ? (info.en || current3DItem.title) : current3DItem.title;
-      document.getElementById('modal-3d-price').textContent = current3DItem.price;
-      document.getElementById('ar-allergen-badge').textContent = '⚠️ ' + (arLang === 'en' ? info.allergensEn : info.allergensEs);
-      const descEl = document.getElementById('modal-3d-desc');
-      if (descEl) {
-        descEl.textContent = arLang === 'en'
-          ? (info.descEn || 'Freshly prepared at Cafetería La Alegría. Inspect the dish in 3D/AR on your table.')
-          : (info.descEs || 'Preparado al momento en Cafetería La Alegría. Explora el plato en 3D sobre tu mesa.');
-      }
-      const arBtnText = document.getElementById('ar-native-btn-text');
-      if (arBtnText) arBtnText.textContent = arLang === 'en' ? 'See on my table (AR)' : 'Ver en mi mesa (AR)';
-    }
-
-    function setARLang(lang) {
-      arLang = lang;
-      const t = arTexts[lang];
-      document.getElementById('ar-perm-title').textContent = t.permTitle;
-      document.getElementById('ar-perm-desc').textContent = t.permDesc;
-      document.getElementById('ar-perm-privacy').textContent = t.permPrivacy;
-      document.getElementById('ar-perm-cta').textContent = t.permCta;
-      document.getElementById('ar-perm-back').textContent = t.permBack;
-      document.getElementById('ar-switch-cam-label').textContent = t.switchCam;
-      document.getElementById('ar-scan-text').textContent = t.scanText;
-      const recenterEl = document.getElementById('ar-recenter-label');
-      if (recenterEl) recenterEl.textContent = t.recenter;
-      document.getElementById('ar-add-label').textContent = t.add;
-      document.getElementById('ar-denied-title').textContent = t.deniedTitle;
-      document.getElementById('ar-denied-desc').textContent = t.deniedDesc;
-      document.getElementById('ar-denied-fallback').textContent = t.deniedFallback;
-      document.getElementById('ar-denied-retry').textContent = t.deniedRetry;
-      document.getElementById('ar-denied-close').textContent = t.deniedClose;
-
-      document.querySelectorAll('.ar-lang-es').forEach(b => {
-        b.classList.toggle('bg-[#6F4E37]', lang === 'es');
-        b.classList.toggle('text-white', lang === 'es');
-      });
-      document.querySelectorAll('.ar-lang-en').forEach(b => {
-        b.classList.toggle('bg-[#6F4E37]', lang === 'en');
-        b.classList.toggle('text-white', lang === 'en');
-      });
-      if (current3DItem.title) updateARDishLabels();
-      if (typeof setLang === 'function') setLang(lang);
-    }
-
-    const glbStatusEl = document.getElementById('ar-glb-status');
-    const glbStatusIcon = document.getElementById('ar-glb-status-icon');
-    const glbStatusText = document.getElementById('ar-glb-status-text');
-
-    function setGLBStatus(mode, msg) {
-      if (mode === 'hide') {
-        glbStatusEl.classList.add('hidden');
-        return;
-      }
-      glbStatusEl.classList.remove('hidden');
-      glbStatusText.textContent = msg;
-      if (mode === 'loading') {
-        glbStatusIcon.className = 'w-8 h-8 rounded-full border-[3px] border-white/30 border-t-[#D97706] animate-spin';
-      } else {
-        glbStatusIcon.className = 'w-8 h-8 rounded-full bg-red-500/30 border border-red-400';
-      }
-    }
-
-    mvEl.addEventListener('load', () => setGLBStatus('hide'));
-    mvEl.addEventListener('error', (e) => {
-      const detail = e && e.detail ? (e.detail.type || e.detail.message || 'Error de red/CORS') : 'No se pudo cargar el .glb';
-      setGLBStatus('error', `${arLang === 'en' ? '3D load error' : 'Error al cargar 3D'}: ${detail}`);
-    });
-
-    function mountModelInVisibleStage() {
-      const url = current3DItem.glbUrl || DEFAULT_GLB_URL;
-      setGLBStatus('loading', arLang === 'en' ? 'Loading 3D model...' : 'Cargando modelo 3D...');
-      if (!customElements.get('model-viewer')) {
-        setGLBStatus('error', arLang === 'en' ? '3D viewer script not loaded' : 'Visor 3D (@google/model-viewer) no registrado');
-        return;
-      }
-      requestAnimationFrame(() => {
-        // Assign src only when stage is visible so WebGL initializes with real viewport dimensions
-        mvEl.removeAttribute('src');
-        mvEl.setAttribute('src', url);
-        window.dispatchEvent(new Event('resize'));
-      });
-    }
-
-    function showARState(state) {
-      document.getElementById('ar-state-permission').classList.toggle('hidden', state !== 'permission');
-      document.getElementById('ar-state-stage').classList.toggle('hidden', state !== 'stage');
-      document.getElementById('ar-state-denied').classList.toggle('hidden', state !== 'denied');
-      if (state === 'stage') {
-        mountModelInVisibleStage();
-      }
-    }
-
-    function zoom3DModal(delta) {
-      mvScale = Math.min(1.65, Math.max(0.6, mvScale + delta));
-      updateMVTransform();
-    }
-
-    function nudgeModel(dx, dy) {
-      mvPosX += dx;
-      mvPosY += dy;
-      updateMVTransform();
-    }
-
-    function recenterARDish() {
-      mvScale = 1; mvPosX = 0; mvPosY = 0;
-      updateMVTransform();
-      if (mvEl) mvEl.cameraOrbit = 'auto auto auto';
-    }
-
-    async function requestARCamera(facing = currentFacing) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showARState('denied');
-        return;
-      }
-      try {
-        stopARCamera();
-        currentFacing = facing;
-        arStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: currentFacing } },
-          audio: false
-        });
-        arVideo.srcObject = arStream;
-        await arVideo.play();
-        arVideo.classList.remove('hidden');
-        arStudioBg.classList.add('hidden');
-        showARState('stage');
-        arScanBanner.classList.remove('opacity-0');
-        clearTimeout(scanTimer);
-        scanTimer = setTimeout(() => arScanBanner.classList.add('opacity-0'), 2600);
-      } catch (err) {
-        showARState('denied');
-      }
-    }
-
-    function switchARCamera() {
-      const next = currentFacing === 'environment' ? 'user' : 'environment';
-      requestARCamera(next);
-    }
-
-    function enterFallback3D() {
-      stopARCamera();
-      arVideo.classList.add('hidden');
-      arStudioBg.classList.remove('hidden');
-      arScanBanner.classList.add('opacity-0');
-      showARState('stage');
-    }
-
-    function stopARCamera() {
-      clearTimeout(scanTimer);
-      if (arStream) { arStream.getTracks().forEach(t => t.stop()); arStream = null; }
-      arVideo.srcObject = null;
-      arVideo.classList.add('hidden');
-    }
-
-    function switchARDish(title, price, numericPrice) {
-      const catalog = DISH_CATALOG[title];
-      const glbUrl = (catalog && catalog.glbUrl) ? catalog.glbUrl : DEFAULT_GLB_URL;
-      current3DItem = { title, price, numericPrice, glbUrl };
-      updateARDishLabels();
-      mountModelInVisibleStage();
-    }
-
-    function open3DPreview(title, price, img, numericPrice = 0) {
-      const catalog = DISH_CATALOG[title];
-      const glbUrl = (catalog && catalog.glbUrl) ? catalog.glbUrl : DEFAULT_GLB_URL;
-
-      current3DItem = { title, price, numericPrice, glbUrl };
-      recenterARDish();
-
-      mvEl.alt = title;
-
-      setARLang(document.documentElement.lang === 'en' ? 'en' : 'es');
-      updateARDishLabels();
-      showARState('permission');
-      document.getElementById('modal-3d').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function close3DModal() {
-      stopARCamera();
-      document.getElementById('modal-3d').classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-
-    function addCurrent3DToOrder() {
-      if (current3DItem.numericPrice > 0) addToOrder(current3DItem.title, current3DItem.numericPrice);
-      close3DModal();
+    function clearOrder() {
+      if (orderCount === 0) return;
+      orderCount = 0;
+      orderTotal = 0;
+      document.getElementById('order-count').textContent = '0';
+      document.getElementById('order-total').textContent = '0,00 €';
     }
   </script>
 </body>
-
 </html>
