@@ -1079,9 +1079,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </script>
 
-  <!-- Direct Real-Time Three.js 3D Scene (Transparent WebGL over Camera) -->
+  <!-- Direct Real-Time Three.js 3D Scene (PBR Materials, Soft Env Lighting & .glb Loader) -->
   <script type="module">
     import * as THREE from 'https://esm.sh/three@0.169.0';
+    import { RoomEnvironment } from 'https://esm.sh/three@0.169.0/examples/jsm/environments/RoomEnvironment.js';
+    import { GLTFLoader } from 'https://esm.sh/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
+
+    // Optional external .glb models per dish (falls back to procedural 3D scene when null or missing)
+    const DISH_GLB_MODELS = {
+      // 'Desayuno con Zumo': '../modelos/desayuno_con_zumo.glb',
+      // 'Brunch La Alegría': '../modelos/brunch_la_alegria.glb',
+    };
 
     const canvas = document.getElementById('ar-three-canvas');
     const stageEl = document.getElementById('modal-3d-stage');
@@ -1091,37 +1099,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 10);
-    camera.position.set(0, 0.34, 0.56);
+
+    // Soft studio environment reflections for ceramic, glass & juicy tomato highlights
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.72;
+
+    // Pulled-back camera so the meal occupies ~55-65% of the viewport height, showing more table
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 10);
+    camera.position.set(0, 0.42, 0.72);
     camera.lookAt(0, 0.03, 0);
 
-    // Warm Cafe Lighting + Real Cast Shadows
-    const hemi = new THREE.HemisphereLight(0xfff7ed, 0x5c4033, 1.35);
+    // Warm Cafe Lighting + Soft Contact Shadows
+    const hemi = new THREE.HemisphereLight(0xfff8ee, 0x6b4c38, 0.9);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.2);
-    keyLight.position.set(0.45, 0.85, 0.55);
+    const keyLight = new THREE.DirectionalLight(0xfff3de, 1.85);
+    keyLight.position.set(0.48, 0.95, 0.58);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.radius = 4;
     keyLight.shadow.camera.near = 0.1;
     keyLight.shadow.camera.far = 2.5;
-    keyLight.shadow.camera.left = -0.35;
-    keyLight.shadow.camera.right = 0.35;
-    keyLight.shadow.camera.top = 0.35;
-    keyLight.shadow.camera.bottom = -0.35;
-    keyLight.shadow.bias = -0.001;
+    keyLight.shadow.camera.left = -0.38;
+    keyLight.shadow.camera.right = 0.38;
+    keyLight.shadow.camera.top = 0.38;
+    keyLight.shadow.camera.bottom = -0.38;
+    keyLight.shadow.bias = -0.0008;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xffeedd, 0.7);
-    fillLight.position.set(-0.5, 0.4, -0.3);
+    const fillLight = new THREE.DirectionalLight(0xffeedd, 0.55);
+    fillLight.position.set(-0.55, 0.45, -0.35);
     scene.add(fillLight);
 
     // Transparent shadow-receiving table plane
     const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(2, 2),
-      new THREE.ShadowMaterial({ opacity: 0.45 })
+      new THREE.PlaneGeometry(2.5, 2.5),
+      new THREE.ShadowMaterial({ opacity: 0.38 })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = 0;
@@ -1130,6 +1148,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     const mealRoot = new THREE.Group();
     scene.add(mealRoot);
+
+    const gltfLoader = new GLTFLoader();
+    const glbModelCache = new Map();
 
     function makeTexture(drawFn, size = 256) {
       const c = document.createElement('canvas');
@@ -1143,74 +1164,122 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function createCeramicPlate(radius = 0.145) {
       const pts = [
         new THREE.Vector2(0, 0.001),
-        new THREE.Vector2(radius * 0.62, 0.003),
-        new THREE.Vector2(radius * 0.86, 0.015),
-        new THREE.Vector2(radius, 0.025),
-        new THREE.Vector2(radius, 0.030),
-        new THREE.Vector2(radius * 0.83, 0.019),
-        new THREE.Vector2(radius * 0.6, 0.008),
+        new THREE.Vector2(radius * 0.60, 0.002),
+        new THREE.Vector2(radius * 0.84, 0.014),
+        new THREE.Vector2(radius * 0.98, 0.025),
+        new THREE.Vector2(radius, 0.029),
+        new THREE.Vector2(radius * 0.96, 0.031),
+        new THREE.Vector2(radius * 0.81, 0.019),
+        new THREE.Vector2(radius * 0.58, 0.008),
         new THREE.Vector2(0, 0.008)
       ];
-      const geo = new THREE.LatheGeometry(pts, 48);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.04 });
+      const geo = new THREE.LatheGeometry(pts, 56);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: 0xfbf8f3,
+        roughness: 0.16,
+        metalness: 0.02,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.14
+      });
       const plate = new THREE.Mesh(geo, mat);
       plate.castShadow = true;
       plate.receiveShadow = true;
       return plate;
     }
 
+    function createArtisanBreadShape(w, d) {
+      const s = new THREE.Shape();
+      const hw = w / 2, hd = d / 2;
+      s.moveTo(-hw + 0.012, -hd);
+      s.quadraticCurveTo(0, -hd - 0.005, hw - 0.012, -hd);
+      s.quadraticCurveTo(hw + 0.004, -hd, hw + 0.002, 0);
+      s.quadraticCurveTo(hw + 0.004, hd, hw - 0.014, hd);
+      s.quadraticCurveTo(0, hd + 0.008, -hw + 0.014, hd);
+      s.quadraticCurveTo(-hw - 0.004, hd, -hw - 0.002, 0);
+      s.quadraticCurveTo(-hw - 0.004, -hd, -hw + 0.012, -hd);
+      return s;
+    }
+
     function createToastWithTomato(hasAvocado = false, hasHam = true) {
       const group = new THREE.Group();
 
-      // Golden toasted artisan bread
+      // Organic beveled toasted bread slice
       const breadTex = makeTexture((ctx, s) => {
-        ctx.fillStyle = '#d69c5c';
+        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.1, s / 2, s / 2, s * 0.65);
+        grad.addColorStop(0, '#e2b278');
+        grad.addColorStop(0.7, '#c98846');
+        grad.addColorStop(1, '#8c4c1c');
+        ctx.fillStyle = grad;
         ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 260; i++) {
-          ctx.fillStyle = i % 2 ? 'rgba(130,68,22,0.28)' : 'rgba(248,220,175,0.38)';
+        for (let i = 0; i < 320; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(105,52,16,0.25)' : 'rgba(250,224,182,0.34)';
           ctx.beginPath();
-          ctx.arc(Math.random() * s, Math.random() * s, 2 + Math.random() * 5, 0, Math.PI * 2);
+          ctx.arc(Math.random() * s, Math.random() * s, 1.5 + Math.random() * 4.5, 0, Math.PI * 2);
           ctx.fill();
         }
       });
-      const crustMat = new THREE.MeshStandardMaterial({ color: 0x85491c, roughness: 0.85 });
-      const crumbMat = new THREE.MeshStandardMaterial({ map: breadTex, roughness: 0.72 });
-      const bread = new THREE.Mesh(
-        new THREE.BoxGeometry(0.148, 0.024, 0.095),
-        [crustMat, crustMat, crumbMat, crustMat, crustMat, crustMat]
-      );
-      bread.position.y = 0.02;
+      const breadGeo = new THREE.ExtrudeGeometry(createArtisanBreadShape(0.135, 0.088), {
+        depth: 0.016,
+        bevelEnabled: true,
+        bevelThickness: 0.004,
+        bevelSize: 0.005,
+        bevelSegments: 4
+      });
+      breadGeo.rotateX(-Math.PI / 2);
+      const breadMat = new THREE.MeshStandardMaterial({
+        map: breadTex,
+        bumpMap: breadTex,
+        bumpScale: 0.0025,
+        roughness: 0.78
+      });
+      const bread = new THREE.Mesh(breadGeo, breadMat);
+      bread.position.y = 0.010;
       bread.castShadow = true;
       bread.receiveShadow = true;
       group.add(bread);
 
-      // Crushed red tomato layer with olive oil sheen
+      // Juicy crushed red tomato layer with subtle olive oil gloss variation
       const tomTex = makeTexture((ctx, s) => {
-        ctx.fillStyle = '#cc2920';
+        ctx.fillStyle = '#c4241a';
         ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 220; i++) {
-          ctx.fillStyle = i % 3 ? 'rgba(255,105,75,0.5)' : 'rgba(150,15,12,0.5)';
+        for (let i = 0; i < 260; i++) {
+          ctx.fillStyle = i % 4 === 0 ? 'rgba(255,210,120,0.42)' : (i % 2 ? 'rgba(255,95,70,0.48)' : 'rgba(135,12,10,0.45)');
           ctx.beginPath();
-          ctx.arc(Math.random() * s, Math.random() * s, 2 + Math.random() * 4, 0, Math.PI * 2);
+          ctx.arc(Math.random() * s, Math.random() * s, 1.5 + Math.random() * 4.5, 0, Math.PI * 2);
           ctx.fill();
         }
       });
+      const tomGeo = new THREE.ExtrudeGeometry(createArtisanBreadShape(0.118, 0.072), {
+        depth: 0.004,
+        bevelEnabled: true,
+        bevelThickness: 0.0025,
+        bevelSize: 0.003,
+        bevelSegments: 3
+      });
+      tomGeo.rotateX(-Math.PI / 2);
       const tomato = new THREE.Mesh(
-        new THREE.BoxGeometry(0.132, 0.008, 0.08),
-        new THREE.MeshStandardMaterial({ map: tomTex, roughness: 0.22, metalness: 0.08 })
+        tomGeo,
+        new THREE.MeshPhysicalMaterial({
+          map: tomTex,
+          bumpMap: tomTex,
+          bumpScale: 0.002,
+          roughness: 0.18,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.12
+        })
       );
-      tomato.position.y = 0.035;
+      tomato.position.y = 0.029;
       tomato.castShadow = true;
       group.add(tomato);
 
       if (hasHam) {
         for (let i = 0; i < 3; i++) {
           const ham = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.028, 0.028, 0.005, 22),
-            new THREE.MeshStandardMaterial({ color: 0xb23432, roughness: 0.32 })
+            new THREE.CylinderGeometry(0.027, 0.027, 0.004, 24),
+            new THREE.MeshPhysicalMaterial({ color: 0xb23432, roughness: 0.28, clearcoat: 0.25 })
           );
-          ham.scale.set(1.25, 1, 0.85);
-          ham.position.set(-0.035 + i * 0.035, 0.041 + (i % 2) * 0.002, (i % 2 ? 0.006 : -0.006));
+          ham.scale.set(1.25, 1, 0.84);
+          ham.position.set(-0.032 + i * 0.032, 0.037 + (i % 2) * 0.002, (i % 2 ? 0.006 : -0.006));
           ham.rotation.y = (i - 1) * 0.28;
           ham.castShadow = true;
           group.add(ham);
@@ -1220,10 +1289,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (hasAvocado) {
         for (let i = 0; i < 4; i++) {
           const avo = new THREE.Mesh(
-            new THREE.BoxGeometry(0.022, 0.006, 0.056),
-            new THREE.MeshStandardMaterial({ color: 0x7cb342, roughness: 0.4 })
+            new THREE.BoxGeometry(0.021, 0.005, 0.052),
+            new THREE.MeshPhysicalMaterial({ color: 0x7cb342, roughness: 0.36, clearcoat: 0.2 })
           );
-          avo.position.set(-0.04 + i * 0.027, 0.041, 0);
+          avo.position.set(-0.038 + i * 0.025, 0.037, 0);
           avo.rotation.z = 0.12;
           avo.castShadow = true;
           group.add(avo);
@@ -1238,73 +1307,111 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       saucer.scale.set(1, 0.72, 1);
       group.add(saucer);
 
-      const cupMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.04 });
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.030, 0.062, 32), cupMat);
-      cup.position.y = 0.037;
+      // Ceramic cup with realistic wall thickness & rounded lip
+      const cupPts = [
+        new THREE.Vector2(0, 0.007),
+        new THREE.Vector2(0.027, 0.007),
+        new THREE.Vector2(0.031, 0.012),
+        new THREE.Vector2(0.044, 0.066),
+        new THREE.Vector2(0.042, 0.069),
+        new THREE.Vector2(0.039, 0.066),
+        new THREE.Vector2(0.026, 0.015),
+        new THREE.Vector2(0, 0.014)
+      ];
+      const cupMat = new THREE.MeshPhysicalMaterial({
+        color: 0xfbf8f3,
+        roughness: 0.16,
+        metalness: 0.02,
+        clearcoat: 0.5,
+        clearcoatRoughness: 0.12
+      });
+      const cup = new THREE.Mesh(new THREE.LatheGeometry(cupPts, 48), cupMat);
       cup.castShadow = true;
       cup.receiveShadow = true;
       group.add(cup);
 
       // Cup handle
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 12, 24, Math.PI), cupMat);
-      handle.position.set(0.042, 0.038, 0);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0048, 14, 28, Math.PI), cupMat);
+      handle.position.set(0.041, 0.040, 0);
       handle.rotation.z = -Math.PI / 2;
       handle.castShadow = true;
       group.add(handle);
 
-      // Coffee + creamy microfoam
+      // Creamy latte foam gradient
       const foamTex = makeTexture((ctx, s) => {
-        ctx.fillStyle = '#c98e5b';
-        ctx.fillRect(0, 0, s, s);
-        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.06, s / 2, s / 2, s * 0.46);
-        grad.addColorStop(0, '#fffaf2');
-        grad.addColorStop(0.55, '#f2dcc0');
-        grad.addColorStop(1, '#7c471b');
+        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.04, s / 2, s / 2, s * 0.48);
+        grad.addColorStop(0, '#fffdf9');
+        grad.addColorStop(0.45, '#f5e2c6');
+        grad.addColorStop(0.82, '#c88c55');
+        grad.addColorStop(1, '#7a451a');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, s, s);
       });
       const foam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.040, 0.040, 0.005, 32),
-        new THREE.MeshStandardMaterial({ map: foamTex, roughness: 0.42 })
+        new THREE.CylinderGeometry(0.039, 0.038, 0.004, 36),
+        new THREE.MeshStandardMaterial({ map: foamTex, roughness: 0.46 })
       );
-      foam.position.y = 0.067;
+      foam.position.y = 0.061;
       group.add(foam);
       return group;
     }
 
     function createOrangeJuiceGlass(juiceColor = 0xf59e0b) {
       const group = new THREE.Group();
-      const glassMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff, transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.12
+      // Translucent crystal glass with reflections
+      const glassPts = [
+        new THREE.Vector2(0, 0.001),
+        new THREE.Vector2(0.027, 0.001),
+        new THREE.Vector2(0.036, 0.114),
+        new THREE.Vector2(0.034, 0.116),
+        new THREE.Vector2(0.032, 0.114),
+        new THREE.Vector2(0.024, 0.010),
+        new THREE.Vector2(0, 0.010)
+      ];
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.34,
+        roughness: 0.05,
+        metalness: 0.08,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04
       });
-      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.027, 0.115, 28), glassMat);
-      glass.position.y = 0.058;
+      const glass = new THREE.Mesh(new THREE.LatheGeometry(glassPts, 40), glassMat);
       glass.castShadow = true;
       group.add(glass);
 
+      // Orange juice body
       const juice = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.024, 0.090, 28),
-        new THREE.MeshStandardMaterial({ color: juiceColor, roughness: 0.18 })
+        new THREE.CylinderGeometry(0.031, 0.0235, 0.084, 32),
+        new THREE.MeshPhysicalMaterial({ color: juiceColor, roughness: 0.16, clearcoat: 0.35 })
       );
-      juice.position.y = 0.050;
+      juice.position.y = 0.052;
       juice.castShadow = true;
       group.add(juice);
+
+      // Slightly translucent top juice meniscus
+      const topJuice = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.0315, 0.031, 0.008, 32),
+        new THREE.MeshPhysicalMaterial({ color: juiceColor, transparent: true, opacity: 0.78, roughness: 0.1 })
+      );
+      topJuice.position.y = 0.095;
+      group.add(topJuice);
       return group;
     }
 
-    function buildMeal(title = '') {
+    function buildProceduralMeal(title = '') {
       while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
       const t = title.toLowerCase();
 
       if (t.includes('batido')) {
         const color = t.includes('fresa') || t.includes('mora') ? 0xe11d48 : (t.includes('guanábana') ? 0xf3f4f6 : 0xf59e0b);
         const glass = createOrangeJuiceGlass(color);
-        glass.scale.setScalar(1.35);
+        glass.scale.setScalar(1.3);
         mealRoot.add(glass);
         return;
       }
 
-      // Full realistic 3D meal: White ceramic plate + toast with crushed tomato + coffee cup + orange juice
       const plate = createCeramicPlate(0.145);
       plate.position.set(-0.045, 0, 0.02);
       mealRoot.add(plate);
@@ -1316,22 +1423,66 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       mealRoot.add(toast);
 
       const cup = createCoffeeCup();
-      cup.position.set(0.135, 0, -0.045);
+      cup.position.set(0.132, 0, -0.042);
       mealRoot.add(cup);
 
       const juice = createOrangeJuiceGlass(0xf59e0b);
-      juice.position.set(0.145, 0, 0.075);
+      juice.position.set(0.142, 0, 0.072);
       mealRoot.add(juice);
     }
 
+    function normalizeGLBModel(root) {
+      root.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      const targetSize = 0.34;
+      const scale = targetSize / maxDim;
+      root.scale.setScalar(scale);
+
+      const scaledBox = new THREE.Box3().setFromObject(root);
+      const center = new THREE.Vector3();
+      scaledBox.getCenter(center);
+      root.position.set(-center.x, -scaledBox.min.y, -center.z);
+    }
+
+    function loadDish3D(title = '') {
+      const glbUrl = DISH_GLB_MODELS[title];
+      if (!glbUrl) {
+        buildProceduralMeal(title);
+        return;
+      }
+      if (glbModelCache.has(glbUrl)) {
+        while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
+        mealRoot.add(glbModelCache.get(glbUrl).clone());
+        return;
+      }
+      gltfLoader.load(
+        glbUrl,
+        (gltf) => {
+          const model = gltf.scene;
+          normalizeGLBModel(model);
+          glbModelCache.set(glbUrl, model);
+          while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
+          mealRoot.add(model.clone());
+        },
+        undefined,
+        () => buildProceduralMeal(title)
+      );
+    }
+
     // Touch / Pointer 360° Orbit & Pinch Zoom
-    let rotY = 0.35, rotX = 0.08, mealScale = 1.05, posX = 0, posZ = 0;
+    let rotY = 0.38, rotX = 0.06, mealScale = 0.85, posX = 0, posZ = 0;
     let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
 
     function getTouchDist(touches) {
-      const dx = touches[0].clientX - touches[1].clientX;
-      const dy = touches[0].clientY - touches[1].clientY;
-      return Math.hypot(dx, dy);
+      return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
     }
 
     canvas.addEventListener('pointerdown', e => {
@@ -1348,28 +1499,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     canvas.addEventListener('touchstart', e => {
       if (e.touches.length === 1) {
-        dragging = true;
-        lastX = e.touches[0].clientX;
-        lastY = e.touches[0].clientY;
+        dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
       } else if (e.touches.length === 2) {
-        dragging = false;
-        pinchDist = getTouchDist(e.touches);
+        dragging = false; pinchDist = getTouchDist(e.touches);
       }
     }, { passive: true });
 
     canvas.addEventListener('touchmove', e => {
       e.preventDefault();
       if (e.touches.length === 1 && dragging) {
-        const x = e.touches[0].clientX;
-        const y = e.touches[0].clientY;
+        const x = e.touches[0].clientX, y = e.touches[0].clientY;
         rotY += (x - lastX) * 0.014;
         rotX = Math.max(-0.35, Math.min(0.45, rotX + (y - lastY) * 0.008));
         lastX = x; lastY = y;
       } else if (e.touches.length === 2) {
         const d = getTouchDist(e.touches);
-        if (pinchDist > 0) {
-          mealScale = Math.max(0.6, Math.min(1.8, mealScale * (d / pinchDist)));
-        }
+        if (pinchDist > 0) mealScale = Math.max(0.5, Math.min(1.65, mealScale * (d / pinchDist)));
         pinchDist = d;
       }
     }, { passive: false });
@@ -1386,18 +1531,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     window.addEventListener('resize', resizeRenderer);
 
     window.resizeThreeAR = resizeRenderer;
-    window.setThreeARDish = (title) => buildMeal(title);
-    window.zoomThreeAR = (d) => { mealScale = Math.max(0.6, Math.min(1.8, mealScale + d)); };
+    window.setThreeARDish = (title) => loadDish3D(title);
+    window.zoomThreeAR = (d) => { mealScale = Math.max(0.5, Math.min(1.65, mealScale + d)); };
     window.nudgeThreeAR = (dx, dy) => { posX += dx * 0.0015; posZ += dy * 0.0015; };
-    window.recenterThreeAR = () => { rotY = 0.35; rotX = 0.08; mealScale = 1.05; posX = 0; posZ = 0; };
+    window.recenterThreeAR = () => { rotY = 0.38; rotX = 0.06; mealScale = 0.85; posX = 0; posZ = 0; };
 
-    buildMeal('Brunch');
+    buildProceduralMeal('Desayuno con Zumo');
     resizeRenderer();
 
     function animate() {
       requestAnimationFrame(animate);
       if (!dragging && !document.getElementById('ar-state-stage').classList.contains('hidden')) {
-        rotY += 0.004;
+        rotY += 0.0035;
       }
       mealRoot.rotation.y = rotY;
       mealRoot.rotation.x = rotX;
