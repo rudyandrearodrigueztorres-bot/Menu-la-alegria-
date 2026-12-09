@@ -32,10 +32,10 @@
       <p id="pm-desc" class="text-xs text-[#5A4E47] leading-relaxed"></p>
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="zoomPhoto(-0.25)" aria-label="Alejar" class="w-9 h-9 rounded-full bg-[#EFE7DE] text-espresso-ink font-bold text-base flex items-center justify-center">−</button>
+          <button type="button" onclick="zoomPhoto(-0.25)" aria-label="Alejar" class="w-9 h-9 rounded-full bg-[#f8f5ef] text-espresso-ink font-bold text-base flex items-center justify-center">−</button>
           <span id="pm-zoom-label" class="text-xs font-semibold tabular-nums w-10 text-center">100%</span>
-          <button type="button" onclick="zoomPhoto(0.25)" aria-label="Acercar" class="w-9 h-9 rounded-full bg-[#EFE7DE] text-espresso-ink font-bold text-base flex items-center justify-center">+</button>
-          <button type="button" onclick="resetPhoto()" aria-label="Restablecer" class="px-2.5 h-9 rounded-full bg-[#EFE7DE] text-espresso-ink text-xs font-semibold">Reset</button>
+          <button type="button" onclick="zoomPhoto(0.25)" aria-label="Acercar" class="w-9 h-9 rounded-full bg-[#f8f5ef] text-espresso-ink font-bold text-base flex items-center justify-center">+</button>
+          <button type="button" onclick="resetPhoto()" aria-label="Restablecer" class="px-2.5 h-9 rounded-full bg-[#f8f5ef] text-espresso-ink text-xs font-semibold">Reset</button>
         </div>
         <button id="pm-add-btn" type="button" onclick="addFromPhotoModal()" class="px-4 h-9 rounded-full bg-roasted-coffee text-white text-xs font-semibold shrink-0">
           + Añadir
@@ -49,20 +49,22 @@
       theme: {
         extend: {
           colors: {
-            'ivory-cream': '#FAF6F0',
-            'espresso-ink': '#231F1E',
-            'roasted-coffee': '#6F4E37',
-            'warm-amber': '#D97706',
+            'ivory-cream': '#fffdf9',
+            'cream-soft': '#f8f5ef',
+            'espresso-ink': '#28231f',
+            'roasted-coffee': '#590a1b',
+            'alegria-red': '#e6371d',
+            'warm-amber': '#e6371d',
           },
           fontFamily: {
             headline: ['"Playfair Display"', 'Georgia', 'serif'],
-            body: ['"Poppins"', 'system-ui', 'sans-serif'],
+            body: ['"DM Sans"', 'Arial', 'sans-serif'],
           }
         }
       }
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     html { scroll-behavior: smooth; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -73,15 +75,18 @@
   <div class="min-h-screen max-w-md mx-auto bg-ivory-cream flex flex-col relative pb-28">
 
     <!-- Sticky Header: Brand + ES/EN + Allergen Filter Toggle -->
-    <header class="sticky top-0 z-30 bg-ivory-cream/95 backdrop-blur-md border-b border-[#E6DCD2]">
+    <header class="sticky top-0 z-30 bg-ivory-cream/95 backdrop-blur-md border-b border-[#e8e0d7]">
       <div class="px-4 py-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h1 class="font-headline text-lg font-bold text-espresso-ink leading-tight truncate">Cafetería La Alegría</h1>
-          <p id="nfc-subtitle" class="text-xs text-[#6E625B] font-medium">Carta Digital · NFC</p>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="https://www.cafeterialalegria.com/imagenes/img%20%282%29.PNG" alt="La Alegría" class="h-9 w-auto object-contain shrink-0">
+          <div class="min-w-0">
+            <h1 class="font-headline text-base font-bold text-espresso-ink leading-tight truncate">La Alegría</h1>
+            <p id="nfc-subtitle" class="text-[11px] text-[#756d66] font-medium">Cafetería · Panadería · Pastelería</p>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <div role="group" aria-label="Idioma" class="inline-flex items-center rounded-full bg-[#EFE7DE] p-0.5 border border-[#DFD3C7]">
+          <div role="group" aria-label="Idioma" class="inline-flex items-center rounded-full bg-[#f8f5ef] p-0.5 border border-[#DFD3C7]">
             <button id="lang-es" type="button" onclick="setLang('es')" class="px-2.5 py-1 rounded-full bg-roasted-coffee text-white text-xs font-semibold transition-colors">ES</button>
             <button id="lang-en" type="button" onclick="setLang('en')" class="px-2.5 py-1 rounded-full text-[#5A4E47] text-xs font-semibold transition-colors">EN</button>
           </div>
@@ -93,7 +98,7 @@
       </div>
 
       <!-- Quick Allergen Filters -->
-      <div id="allergen-bar" class="hidden px-4 pb-3 pt-1 border-t border-[#EFE7DE] bg-[#F6EFE6]">
+      <div id="allergen-bar" class="hidden px-4 pb-3 pt-1 border-t border-[#f8f5ef] bg-[#F6EFE6]">
         <div class="flex items-center justify-between mb-1.5">
           <span data-i18n="filter_title" class="text-[11px] font-semibold text-[#5A4E47] uppercase tracking-wide">Filtrar carta (ocultar platos con):</span>
           <button type="button" onclick="clearAllergens()" data-i18n="clear" class="text-[11px] font-semibold text-roasted-coffee underline">Limpiar</button>
@@ -109,7 +114,7 @@
       </div>
 
       <!-- Horizontal Category Quick Jump Bar -->
-      <nav aria-label="Categorías" class="px-4 py-2.5 flex gap-2 overflow-x-auto no-scrollbar border-t border-[#EFE7DE]/70">
+      <nav aria-label="Categorías" class="px-4 py-2.5 flex gap-2 overflow-x-auto no-scrollbar border-t border-[#f8f5ef]/70">
         <button type="button" onclick="jumpTo('sec-desayunos', this)" class="cat-tab shrink-0 px-3.5 py-1.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold flex items-center gap-1.5">
           <span>🥐</span><span data-i18n="cat_desayunos">Desayunos</span>
         </button>
@@ -141,11 +146,11 @@
       <section id="sec-desayunos" class="scroll-mt-32 flex flex-col gap-3">
         <div class="flex items-baseline justify-between">
           <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥐</span><span data-i18n="cat_desayunos">Desayunos</span></h2>
-          <span data-i18n="morning_hours" class="text-xs text-[#6E625B] font-medium">Hasta las 12:30</span>
+          <span data-i18n="morning_hours" class="text-xs text-[#756d66] font-medium">Hasta las 12:30</span>
         </div>
 
-        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
-          <img src="../brunch_la_alegr_a/screen.jpeg" alt="Desayuno con Zumo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="https://www.cafeterialalegria.com/imagenes/img%20%2817%29.JPG" alt="Desayuno con Zumo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
               <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥐</span><span data-i18n="d_zumo_t">Desayuno con Zumo</span></h3>
@@ -162,7 +167,7 @@
           </div>
         </article>
 
-        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../desayuno_sin_zumo/screen.jpeg" alt="Desayuno sin Zumo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -185,7 +190,7 @@
       <section id="sec-bebidas" class="scroll-mt-32 flex flex-col gap-3">
         <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>☕</span><span data-i18n="cat_bebidas">Bebidas Calientes</span></h2>
 
-        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../caf_espresso_y_cortado/screen.jpeg" alt="Café" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -199,7 +204,7 @@
           </div>
         </article>
 
-        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../cappuccino/screen.jpeg" alt="Cappuccino y Bombón" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -214,7 +219,7 @@
           </div>
         </article>
 
-        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../infusiones_y_t_s/screen.jpeg" alt="Infusiones" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -228,8 +233,8 @@
           </div>
         </article>
 
-        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
-          <div class="w-16 h-16 rounded-xl bg-[#EFE7DE] flex items-center justify-center text-2xl shrink-0">🫖</div>
+        <article data-allergens="vegano" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
+          <div class="w-16 h-16 rounded-xl bg-[#f8f5ef] flex items-center justify-center text-2xl shrink-0">🫖</div>
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
               <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍵</span><span data-i18n="b_infesp_t">Infusiones Especiales</span></h3>
@@ -242,8 +247,8 @@
           </div>
         </article>
 
-        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
-          <img src="../chocolate_caliente/screen.jpeg" alt="Chocolate" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
+        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
+          <img src="https://www.cafeterialalegria.com/imagenes/img%20%2835%29.jpg" alt="Chocolate" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
               <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍫</span><span data-i18n="b_choc_t">Chocolate</span></h3>
@@ -262,7 +267,7 @@
       <section id="sec-salados" class="scroll-mt-32 flex flex-col gap-3">
         <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥑</span><span data-i18n="cat_salados">Salados</span></h2>
 
-        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../tostada_de_jam_n_serrano/screen.jpeg" alt="Tostada de Jamón Serrano" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -277,7 +282,7 @@
           </div>
         </article>
 
-        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../tostada_de_tomate_y_jam_n_de_pavo/screen.jpeg" alt="Tostada de Tomate y Jamón de Pavo" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -292,7 +297,7 @@
           </div>
         </article>
 
-        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../tostada_de_at_n_y_aguacate/screen.jpeg" alt="Tostada de Atún y Aguacate" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -307,7 +312,7 @@
           </div>
         </article>
 
-        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3.5 flex items-start gap-3 shadow-sm">
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3.5 flex items-start gap-3 shadow-sm">
           <img src="../tostada_de_salm_n/screen.jpeg" alt="Tostada de Salmón" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-[#F4ECE2]">
           <div class="flex-1 min-w-0">
             <div class="flex items-baseline justify-between gap-2">
@@ -322,7 +327,7 @@
           </div>
         </article>
 
-        <article data-allergens="huevo" class="dish-card rounded-2xl bg-[#F6EFE6] border border-[#E6DCD2] p-3.5 flex items-center justify-between gap-3">
+        <article data-allergens="huevo" class="dish-card rounded-2xl bg-[#F6EFE6] border border-[#e8e0d7] p-3.5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-2.5">
             <span class="text-xl">➕</span>
             <div>
@@ -338,7 +343,7 @@
       <section id="sec-caseros" class="scroll-mt-32 flex flex-col gap-2.5">
         <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🍽️</span><span data-i18n="cat_caseros">Platos Caseros</span></h2>
 
-        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
           <img src="../sandwich_mixto/screen.jpeg" alt="Sandwich mixto" class="w-14 h-14 rounded-xl object-cover shrink-0">
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥪</span><span data-i18n="c_sand_t">Sandwich mixto</span></h3>
@@ -347,8 +352,8 @@
           <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">Gluten · Lácteos</span>
         </article>
 
-        <article data-allergens="gluten,lactosa,huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
-          <div class="w-14 h-14 rounded-xl bg-[#EFE7DE] flex items-center justify-center text-2xl shrink-0">🍳</div>
+        <article data-allergens="gluten,lactosa,huevo" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
+          <div class="w-14 h-14 rounded-xl bg-[#f8f5ef] flex items-center justify-center text-2xl shrink-0">🍳</div>
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥪</span><span data-i18n="c_sandh_t">Sandwich mixto con huevo</span></h3>
             <p data-i18n="c_sandh_d" class="text-xs text-[#5A4E47]">Con huevo a la plancha recién hecho.</p>
@@ -356,8 +361,8 @@
           <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">Gluten · Huevo</span>
         </article>
 
-        <article data-allergens="huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
-          <div class="w-14 h-14 rounded-xl bg-[#EFE7DE] flex items-center justify-center text-2xl shrink-0">🍳</div>
+        <article data-allergens="huevo" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
+          <div class="w-14 h-14 rounded-xl bg-[#f8f5ef] flex items-center justify-center text-2xl shrink-0">🍳</div>
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🍳</span><span data-i18n="c_tortf_t">Tortilla Francesa</span></h3>
             <p data-i18n="c_tortf_d" class="text-xs text-[#5A4E47]">Elaborada al momento.</p>
@@ -365,8 +370,8 @@
           <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0" data-i18n="alg_egg">Huevo</span>
         </article>
 
-        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
-          <img src="../croissant_mixto/screen.jpeg" alt="Croissant mixto" class="w-14 h-14 rounded-xl object-cover shrink-0">
+        <article data-allergens="gluten,lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
+          <img src="https://www.cafeterialalegria.com/imagenes/img%20%2830%29.JPG" alt="Croissant mixto" class="w-14 h-14 rounded-xl object-cover shrink-0">
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥐</span><span data-i18n="c_crois_t">Croissant mixto</span></h3>
             <p data-i18n="c_crois_d" class="text-xs text-[#5A4E47]">Crujiente croissant tostado con jamón y queso.</p>
@@ -374,7 +379,7 @@
           <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0">Gluten · Lácteos</span>
         </article>
 
-        <article data-allergens="huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+        <article data-allergens="huevo" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
           <img src="../pincho_de_tortilla/screen.jpeg" alt="Pincho de tortilla" class="w-14 h-14 rounded-xl object-cover shrink-0">
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥔</span><span data-i18n="c_pincho_t">Pincho de tortilla</span></h3>
@@ -383,7 +388,7 @@
           <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0" data-i18n="alg_egg">Huevo</span>
         </article>
 
-        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+        <article data-allergens="gluten" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
           <img src="../empanadas_colombianas/screen.jpeg" alt="Empanadas colombianas" class="w-14 h-14 rounded-xl object-cover shrink-0">
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🥟</span><span data-i18n="c_emp_t">Empanadas colombianas</span></h3>
@@ -391,7 +396,7 @@
           </div>
         </article>
 
-        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+        <article data-allergens="lactosa" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
           <img src="../humitas_caseras/screen.jpeg" alt="Humitas caseras" class="w-14 h-14 rounded-xl object-cover shrink-0">
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🌽</span><span data-i18n="c_hum_t">Humitas caseras</span></h3>
@@ -400,7 +405,7 @@
           <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold shrink-0" data-i18n="alg_dairy">Lácteos</span>
         </article>
 
-        <article data-allergens="" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-3 flex items-center gap-3 shadow-sm">
+        <article data-allergens="" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-3 flex items-center gap-3 shadow-sm">
           <img src="../tamal_latino/screen.jpeg" alt="Tamal latino" class="w-14 h-14 rounded-xl object-cover shrink-0">
           <div class="flex-1 min-w-0">
             <h3 class="font-semibold text-sm flex items-center gap-1.5"><span>🫔</span><span data-i18n="c_tamal_t">Tamal latino</span></h3>
@@ -412,17 +417,17 @@
       <!-- 5. BOCADILLOS -->
       <section id="sec-bocadillos" class="scroll-mt-32 flex flex-col gap-3">
         <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥪</span><span data-i18n="cat_bocadillos">Bocadillos</span></h2>
-        <div class="rounded-2xl bg-white border border-[#E6DCD2] p-3.5 shadow-sm flex flex-col gap-3">
-          <img src="../bocadillos_artesanales/screen.jpeg" alt="Bocadillos artesanales" class="w-full h-36 rounded-xl object-cover">
+        <div class="rounded-2xl bg-white border border-[#e8e0d7] p-3.5 shadow-sm flex flex-col gap-3">
+          <img src="https://www.cafeterialalegria.com/imagenes/img%20%2818%29.JPG" alt="Bocadillos artesanales" class="w-full h-36 rounded-xl object-cover">
           <div class="grid grid-cols-2 gap-2">
-            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🥖</span><span data-i18n="boc_jamon">Jamón</span></div>
-            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🌶️</span><span data-i18n="boc_chorizo">Chorizo ibérico</span></div>
-            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🥩</span><span data-i18n="boc_salchichon">Salchichón ibérico</span></div>
-            <div data-allergens="gluten,lactosa" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🧀</span><span data-i18n="boc_queso">Queso</span></div>
-            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🐟</span><span data-i18n="boc_atun">Atún</span></div>
-            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍣</span><span data-i18n="boc_salmon">Salmón</span></div>
-            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍗</span><span data-i18n="boc_pavo">Jamón de pavo</span></div>
-            <div data-allergens="gluten,huevo" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍳</span><span data-i18n="boc_tortilla">Tortilla</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🥖</span><span data-i18n="boc_jamon">Jamón</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🌶️</span><span data-i18n="boc_chorizo">Chorizo ibérico</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🥩</span><span data-i18n="boc_salchichon">Salchichón ibérico</span></div>
+            <div data-allergens="gluten,lactosa" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🧀</span><span data-i18n="boc_queso">Queso</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🐟</span><span data-i18n="boc_atun">Atún</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍣</span><span data-i18n="boc_salmon">Salmón</span></div>
+            <div data-allergens="gluten" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍗</span><span data-i18n="boc_pavo">Jamón de pavo</span></div>
+            <div data-allergens="gluten,huevo" class="dish-card flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍳</span><span data-i18n="boc_tortilla">Tortilla</span></div>
           </div>
         </div>
       </section>
@@ -430,7 +435,7 @@
       <!-- 6. BRUNCH -->
       <section id="sec-brunch" class="scroll-mt-32 flex flex-col gap-3">
         <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🍳</span><span data-i18n="cat_brunch">Brunch</span></h2>
-        <article data-allergens="gluten,huevo" class="dish-card rounded-2xl bg-white border border-[#E6DCD2] p-4 flex flex-col gap-3 shadow-sm">
+        <article data-allergens="gluten,huevo" class="dish-card rounded-2xl bg-white border border-[#e8e0d7] p-4 flex flex-col gap-3 shadow-sm">
           <img src="../brunch_la_alegr_a/screen.jpeg" alt="Brunch La Alegría" class="w-full h-44 rounded-xl object-cover">
           <div class="flex items-baseline justify-between gap-2">
             <h3 class="font-semibold text-base flex items-center gap-1.5"><span>🍳</span><span data-i18n="brunch_t">Brunch La Alegría</span></h3>
@@ -453,36 +458,36 @@
       <section id="sec-batidos" class="scroll-mt-32 flex flex-col gap-3">
         <div class="flex items-baseline justify-between">
           <h2 class="font-headline text-2xl font-bold flex items-center gap-2"><span>🥤</span><span data-i18n="cat_batidos">Batidos</span></h2>
-          <span data-i18n="batidos_sub" class="text-xs text-[#6E625B]">Fruta natural</span>
+          <span data-i18n="batidos_sub" class="text-xs text-[#756d66]">Fruta natural</span>
         </div>
-        <div class="rounded-2xl bg-white border border-[#E6DCD2] p-3.5 shadow-sm flex flex-col gap-3">
-          <img src="../batidos_de_fruta_natural/screen.jpeg" alt="Batidos de fruta natural" class="w-full h-40 rounded-xl object-cover">
+        <div class="rounded-2xl bg-white border border-[#e8e0d7] p-3.5 shadow-sm flex flex-col gap-3">
+          <img src="https://www.cafeterialalegria.com/imagenes/img%20%2814%29.JPG" alt="Batidos de fruta natural" class="w-full h-40 rounded-xl object-cover">
           <div class="flex flex-wrap gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🟡</span>Maracuyá</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🥭</span>Mango</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍓</span>Fresa</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🫐</span>Mora</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍍</span>Piña</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🟠</span>Papaya</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍅</span>Tomate de árbol</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🍈</span>Guanábana</span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#EFE7DE] text-xs font-medium"><span>🟢</span>Lulo</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🟡</span>Maracuyá</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🥭</span>Mango</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍓</span>Fresa</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🫐</span>Mora</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍍</span>Piña</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🟠</span>Papaya</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍅</span>Tomate de árbol</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🍈</span>Guanábana</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF6F0] border border-[#f8f5ef] text-xs font-medium"><span>🟢</span>Lulo</span>
           </div>
         </div>
       </section>
 
-      <footer class="py-6 text-center text-xs text-[#6E625B] border-t border-[#E6DCD2]">
+      <footer class="py-6 text-center text-xs text-[#756d66] border-t border-[#e8e0d7]">
         <p data-i18n="nfc_footer">📡 Carta accesible vía NFC · Consulta cualquier duda en barra</p>
       </footer>
     </main>
 
     <!-- Bottom Order Summary Bar -->
-    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 px-4 py-3 bg-ivory-cream/95 backdrop-blur-md border-t border-[#E6DCD2] flex items-center justify-between gap-3">
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 px-4 py-3 bg-ivory-cream/95 backdrop-blur-md border-t border-[#e8e0d7] flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span id="order-count" class="w-9 h-9 rounded-full bg-[#FFEDE4] text-roasted-coffee font-bold text-sm flex items-center justify-center tabular-nums">0</span>
         <div>
           <p data-i18n="order_label" class="text-xs font-semibold">Lista para barra</p>
-          <p id="order-total" class="text-xs text-[#6E625B] tabular-nums">0,00 €</p>
+          <p id="order-total" class="text-xs text-[#756d66] tabular-nums">0,00 €</p>
         </div>
       </div>
       <button type="button" onclick="clearOrder()" class="px-4 py-2.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold">
@@ -772,7 +777,7 @@
     });
 
     document.querySelectorAll('#sec-batidos .flex-wrap span.rounded-full').forEach(pill => {
-      pill.classList.add('cursor-pointer', 'hover:bg-[#EFE7DE]', 'transition-colors');
+      pill.classList.add('cursor-pointer', 'hover:bg-[#f8f5ef]', 'transition-colors');
       pill.addEventListener('click', () => {
         const icon = pill.querySelector('span')?.textContent || '🥤';
         const flavor = pill.textContent.replace(icon, '').trim();
@@ -782,7 +787,7 @@
           title: `${prefix} ${flavor}`,
           priceText: document.documentElement.lang === 'en' ? 'Ask staff' : 'Fruta natural',
           desc: document.documentElement.lang === 'en' ? 'Freshly blended natural tropical fruit.' : 'Batido recién preparado con fruta natural.',
-          imgSrc: '../batidos_de_fruta_natural/screen.jpeg',
+          imgSrc: 'https://www.cafeterialalegria.com/imagenes/img%20%2814%29.JPG',
           priceNum: 0
         });
       });
