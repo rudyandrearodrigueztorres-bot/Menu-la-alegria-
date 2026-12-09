@@ -2,6 +2,19 @@ import React, { useEffect, useRef, useState } from 'react';
 
 // Datos de los platos de Cafetería La Alegría
 const PLATOS_MENU = {
+  'desayuno-sin-zumo': {
+    id: 'desayuno-sin-zumo',
+    nombre_es: 'Desayuno sin Zumo',
+    nombre_en: 'Breakfast without Juice',
+    descripcion_es:
+      'Café caliente y tostada de pan con tomate triturado y aceite (sin zumo).',
+    descripcion_en:
+      'Hot coffee and toasted bread with crushed tomato and olive oil (no juice).',
+    precio: '3,40 €',
+    alergenos: ['Gluten', 'Lácteos'],
+    alergenos_en: ['Gluten', 'Dairy'],
+    glbUrl: '/models/desayuno-sin-zumo.glb',
+  },
   bocadillos: {
     id: 'bocadillos',
     nombre_es: 'Tabla de Bocadillos Ibéricos',
@@ -17,17 +30,20 @@ const PLATOS_MENU = {
   },
 };
 
-export default function VistaMenuAR({ onClose }) {
+export default function VistaMenuAR({ initialPlatoId = 'desayuno-sin-zumo', onClose }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const modelRef = useRef(null);
 
+  const [platoId, setPlatoId] = useState(
+    PLATOS_MENU[initialPlatoId] ? initialPlatoId : 'desayuno-sin-zumo'
+  );
   const [idioma, setIdioma] = useState('ES'); // 'ES' o 'EN'
   const [camaraError, setCamaraError] = useState(false);
   const [cargando3D, setCargando3D] = useState(true);
   const [error3D, setError3D] = useState(false);
 
-  const plato = PLATOS_MENU.bocadillos;
+  const plato = PLATOS_MENU[platoId];
 
   const stopCameraTracks = () => {
     if (streamRef.current) {
@@ -42,6 +58,13 @@ export default function VistaMenuAR({ onClose }) {
   const handleClose = () => {
     stopCameraTracks();
     if (typeof onClose === 'function') onClose();
+  };
+
+  const handleSelectPlato = (id) => {
+    if (id === platoId) return;
+    setCargando3D(true);
+    setError3D(false);
+    setPlatoId(id);
   };
 
   // Iniciar la cámara trasera (environment) y limpiar al desmontar
@@ -102,7 +125,7 @@ export default function VistaMenuAR({ onClose }) {
       el.removeEventListener('load', onLoad);
       el.removeEventListener('error', onError);
     };
-  }, []);
+  }, [platoId]);
 
   return (
     <div style={styles.contenedor}>
@@ -206,8 +229,28 @@ export default function VistaMenuAR({ onClose }) {
         </model-viewer>
       </div>
 
-      {/* 4. Barra Inferior de Información del Plato */}
+      {/* 4. Barra Inferior de Información del Plato + Selector rápido */}
       <div style={styles.tarjetaInfo}>
+        <div style={styles.selectorPlatos}>
+          {Object.values(PLATOS_MENU).map((item) => {
+            const activo = item.id === platoId;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectPlato(item.id)}
+                style={{
+                  ...styles.btnPlatoChip,
+                  backgroundColor: activo ? '#6F4E37' : '#F4F0EA',
+                  color: activo ? '#FFF' : '#231F1E',
+                }}
+              >
+                {idioma === 'ES' ? item.nombre_es : item.nombre_en}
+              </button>
+            );
+          })}
+        </div>
+
         <div style={styles.filaTitulo}>
           <h2 style={styles.nombrePlato}>
             {idioma === 'ES' ? plato.nombre_es : plato.nombre_en}
@@ -328,7 +371,7 @@ const styles = {
   contenedor3D: {
     position: 'absolute',
     top: '12%',
-    bottom: '220px',
+    bottom: '240px',
     left: 0,
     right: 0,
     zIndex: 5,
@@ -344,7 +387,7 @@ const styles = {
   },
   btnAR: {
     position: 'absolute',
-    bottom: '20px',
+    bottom: '16px',
     left: '50%',
     transform: 'translateX(-50%)',
     backgroundColor: '#D97706',
@@ -396,38 +439,54 @@ const styles = {
   },
   tarjetaInfo: {
     position: 'absolute',
-    bottom: '20px',
+    bottom: '16px',
     left: '16px',
     right: '16px',
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderRadius: '20px',
-    padding: '16px 20px',
+    padding: '14px 18px',
     boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
     zIndex: 10,
     backdropFilter: 'blur(10px)',
+  },
+  selectorPlatos: {
+    display: 'flex',
+    gap: '6px',
+    overflowX: 'auto',
+    marginBottom: '10px',
+    paddingBottom: '2px',
+  },
+  btnPlatoChip: {
+    border: 'none',
+    padding: '6px 12px',
+    borderRadius: '9999px',
+    fontSize: '11px',
+    fontWeight: '600',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap',
   },
   filaTitulo: {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'baseline',
-    marginBottom: '6px',
+    marginBottom: '4px',
   },
   nombrePlato: {
     margin: 0,
-    fontSize: '18px',
+    fontSize: '17px',
     fontWeight: '700',
     color: '#231F1E',
   },
   precioPlato: {
-    fontSize: '18px',
+    fontSize: '17px',
     fontWeight: '700',
     color: '#6F4E37',
   },
   descripcion: {
-    margin: '0 0 12px 0',
+    margin: '0 0 10px 0',
     fontSize: '13px',
     color: '#555',
-    lineHeight: '1.4',
+    lineHeight: '1.35',
   },
   filaAlergenos: {
     display: 'flex',

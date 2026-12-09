@@ -759,18 +759,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- 4. Barra Inferior de Información del Plato -->
-        <footer class="absolute bottom-5 left-4 right-4 bg-white/95 rounded-[20px] px-5 py-4 shadow-2xl backdrop-blur-md" style="z-index: 10;">
-          <div class="flex justify-between items-baseline gap-2 mb-1.5">
-            <h2 id="modal-3d-title" class="m-0 text-lg font-bold text-[#231F1E] truncate">Desayuno con Zumo</h2>
-            <span id="modal-3d-price" class="text-lg font-bold text-[#6F4E37] shrink-0 tabular-nums">4,40 €</span>
+        <!-- 4. Barra Inferior de Información del Plato + Selector rápido -->
+        <footer class="absolute bottom-4 left-4 right-4 bg-white/95 rounded-[20px] px-4 py-3.5 shadow-2xl backdrop-blur-md" style="z-index: 10;">
+          <div id="ar-quick-switcher" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
+            <button type="button" onclick="switchARDish(&#39;Desayuno sin Zumo&#39;, &#39;3,40 €&#39;, 3.40)" class="ar-dish-pill px-3 py-1 rounded-full bg-[#F4F0EA] text-[#231F1E] text-[11px] font-semibold whitespace-nowrap">Desayuno sin Zumo</button>
+            <button type="button" onclick="switchARDish(&#39;Tabla de Bocadillos Ibéricos&#39;, &#39;6,50 €&#39;, 6.50)" class="ar-dish-pill px-3 py-1 rounded-full bg-[#F4F0EA] text-[#231F1E] text-[11px] font-semibold whitespace-nowrap">Tabla de Bocadillos Ibéricos</button>
+            <button type="button" onclick="switchARDish(&#39;Desayuno con Zumo&#39;, &#39;4,40 €&#39;, 4.40)" class="ar-dish-pill px-3 py-1 rounded-full bg-[#F4F0EA] text-[#231F1E] text-[11px] font-semibold whitespace-nowrap">Desayuno con Zumo</button>
           </div>
-          <p id="modal-3d-desc" class="m-0 mb-3 text-[13px] text-[#555] leading-snug line-clamp-2">
-            Café, zumo de naranja y bollería o tostada de pan (con tomate o mermelada y mantequilla).
+          <div class="flex justify-between items-baseline gap-2 mb-1">
+            <h2 id="modal-3d-title" class="m-0 text-base font-bold text-[#231F1E] truncate">Desayuno sin Zumo</h2>
+            <span id="modal-3d-price" class="text-base font-bold text-[#6F4E37] shrink-0 tabular-nums">3,40 €</span>
+          </div>
+          <p id="modal-3d-desc" class="m-0 mb-2.5 text-[13px] text-[#555] leading-snug line-clamp-2">
+            Café caliente y tostada de pan con tomate triturado y aceite (sin zumo).
           </p>
           <div class="flex items-center justify-between gap-2">
             <div class="flex gap-2 flex-wrap">
-              <span id="ar-allergen-badge" class="bg-[#FEF3C7] text-[#92400E] px-2.5 py-1 rounded-md text-[11px] font-semibold">⚠️ Gluten</span>
+              <span id="ar-allergen-badge" class="bg-[#FEF3C7] text-[#92400E] px-2.5 py-1 rounded-md text-[11px] font-semibold">⚠️ Gluten · Lácteos</span>
             </div>
             <button type="button" onclick="addCurrent3DToOrder()" class="px-4 py-2 rounded-full bg-[#6F4E37] text-white text-xs font-bold shrink-0">
               <span id="ar-add-label">Añadir a mi pedido</span>
@@ -947,10 +952,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       },
       'Desayuno sin Zumo': {
         en: 'Breakfast without Juice',
-        glbUrl: null,
-        photoUrl: '../caf_espresso_y_cortado/screen.jpeg',
-        allergensEs: 'Gluten',
-        allergensEn: 'Gluten'
+        descEs: 'Café caliente y tostada de pan con tomate triturado y aceite (sin zumo).',
+        descEn: 'Hot coffee and toasted bread with crushed tomato and olive oil (no juice).',
+        glbUrl: '/models/desayuno-sin-zumo.glb',
+        photoUrl: '../desayuno_sin_zumo/screen.jpeg',
+        allergensEs: 'Gluten · Lácteos',
+        allergensEn: 'Gluten · Dairy'
       },
       'Café': {
         en: 'Coffee',
@@ -1257,6 +1264,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (arStream) { arStream.getTracks().forEach(t => t.stop()); arStream = null; }
       arVideo.srcObject = null;
       arVideo.classList.add('hidden');
+    }
+
+    function switchARDish(title, price, numericPrice) {
+      const catalog = DISH_CATALOG[title];
+      const glbUrl = (catalog && catalog.glbUrl) ? catalog.glbUrl : DEFAULT_GLB_URL;
+      current3DItem = { title, price, numericPrice, glbUrl };
+      updateARDishLabels();
+      mountModelInVisibleStage();
     }
 
     function open3DPreview(title, price, img, numericPrice = 0) {
