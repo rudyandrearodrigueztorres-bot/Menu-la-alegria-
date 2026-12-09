@@ -143,6 +143,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/modelviewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -710,9 +711,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- Real-Time Transparent Three.js 3D Canvas over Live Camera -->
+        <!-- AR Stage: <model-viewer> for .glb OR Real Dish Photo Preview over Live Camera -->
         <div id="modal-3d-stage" class="absolute inset-0 z-20 flex items-center justify-center overflow-hidden" style="touch-action: none;">
-          <canvas id="ar-three-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <!-- 1) Real .glb 3D Model Viewer (shown when dish has glbUrl) -->
+          <model-viewer
+            id="ar-model-viewer"
+            class="hidden w-full h-full"
+            alt="Modelo 3D del plato"
+            camera-controls
+            auto-rotate
+            shadow-intensity="1"
+            ar
+            ar-modes="webxr scene-viewer quick-look"
+            interaction-prompt="none"
+            style="width: 100%; height: 100%; background-color: transparent; --poster-color: transparent;">
+          </model-viewer>
+
+          <!-- 2) Real Photo Preview Fallback (shown when glbUrl is null/empty) -->
+          <div id="ar-photo-wrapper" class="relative flex items-center justify-center cursor-grab active:cursor-grabbing" style="will-change: transform;">
+            <div class="relative flex items-center justify-center">
+              <!-- Soft contact shadow on table -->
+              <div class="absolute -bottom-4 inset-x-4 h-8 rounded-full bg-black/65 blur-lg pointer-events-none"></div>
+              <img id="ar-photo-preview" src="" alt="Vista previa del plato" class="w-56 h-56 rounded-2xl object-cover shadow-2xl border-2 border-white/80 pointer-events-none">
+            </div>
+          </div>
         </div>
 
         <!-- Bottom Floating Controls -->
@@ -905,40 +927,144 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('order-total').textContent = orderTotal.toFixed(2).replace('.', ',') + ' €';
     }
 
+    // Dish catalog config: glbUrl (string or null) + photoUrl + ES/EN translations
+    const DISH_CATALOG = {
+      'Desayuno con Zumo': {
+        en: 'Breakfast with Juice',
+        glbUrl: null,
+        photoUrl: '../brunch_la_alegr_a/screen.jpeg',
+        allergensEs: 'Gluten',
+        allergensEn: 'Gluten'
+      },
+      'Desayuno sin Zumo': {
+        en: 'Breakfast without Juice',
+        glbUrl: null,
+        photoUrl: '../caf_espresso_y_cortado/screen.jpeg',
+        allergensEs: 'Gluten',
+        allergensEn: 'Gluten'
+      },
+      'Café': {
+        en: 'Coffee',
+        glbUrl: null,
+        photoUrl: '../caf_espresso_y_cortado/screen.jpeg',
+        allergensEs: 'Sin alérgenos principales',
+        allergensEn: 'No main allergens'
+      },
+      'Cappuccino / Bombón': {
+        en: 'Cappuccino / Bombón',
+        glbUrl: null,
+        photoUrl: '../cappuccino/screen.jpeg',
+        allergensEs: 'Lácteos',
+        allergensEn: 'Dairy'
+      },
+      'Infusiones': {
+        en: 'Herbal Teas',
+        glbUrl: null,
+        photoUrl: '../infusiones_y_t_s/screen.jpeg',
+        allergensEs: 'Sin alérgenos',
+        allergensEn: 'Allergen-free'
+      },
+      'Infusiones Especiales': {
+        en: 'Specialty Teas',
+        glbUrl: null,
+        photoUrl: '../infusiones_y_t_s/screen.jpeg',
+        allergensEs: 'Sin alérgenos',
+        allergensEn: 'Allergen-free'
+      },
+      'Chocolate': {
+        en: 'Hot Chocolate',
+        glbUrl: null,
+        photoUrl: '../chocolate_caliente/screen.jpeg',
+        allergensEs: 'Lácteos',
+        allergensEn: 'Dairy'
+      },
+      'Tostada de Jamón Serrano': {
+        en: 'Serrano Ham Toast',
+        glbUrl: null,
+        photoUrl: '../tostada_de_jam_n_serrano/screen.jpeg',
+        allergensEs: 'Gluten',
+        allergensEn: 'Gluten'
+      },
+      'Tostada de Atún y Aguacate': {
+        en: 'Tuna & Avocado Toast',
+        glbUrl: null,
+        photoUrl: '../tostada_de_at_n_y_aguacate/screen.jpeg',
+        allergensEs: 'Gluten · Pescado',
+        allergensEn: 'Gluten · Fish'
+      },
+      'Tostada de Tomate y Jamón de Pavo': {
+        en: 'Tomato & Turkey Ham Toast',
+        glbUrl: null,
+        photoUrl: '../tostada_de_tomate_y_jam_n_de_pavo/screen.jpeg',
+        allergensEs: 'Gluten',
+        allergensEn: 'Gluten'
+      },
+      'Tostada de Salmón': {
+        en: 'Smoked Salmon Toast',
+        glbUrl: null,
+        photoUrl: '../tostada_de_salm_n/screen.jpeg',
+        allergensEs: 'Gluten · Pescado',
+        allergensEn: 'Gluten · Fish'
+      },
+      'Empanadas Colombianas': {
+        en: 'Colombian Empanadas',
+        glbUrl: null,
+        photoUrl: '../empanadas_colombianas/screen.jpeg',
+        allergensEs: 'Gluten',
+        allergensEn: 'Gluten'
+      },
+      'Tamal Latino': {
+        en: 'Latin American Tamal',
+        glbUrl: null,
+        photoUrl: '../tamal_latino/screen.jpeg',
+        allergensEs: 'Consultar alérgenos',
+        allergensEn: 'Ask staff'
+      },
+      'Brunch La Alegría': {
+        en: 'La Alegría Brunch',
+        glbUrl: null,
+        photoUrl: '../brunch_la_alegr_a/screen.jpeg',
+        allergensEs: 'Gluten · Huevo',
+        allergensEn: 'Gluten · Egg'
+      }
+    };
+
     let arStream = null, currentFacing = 'environment';
-    let current3DItem = { title: '', numericPrice: 0, img: '' };
+    let current3DItem = { title: '', price: '', numericPrice: 0, glbUrl: null, photoUrl: '' };
     let arLang = 'es', scanTimer = null;
+    let photoScale = 1, photoPosX = 0, photoPosY = 0;
+    let draggingPhoto = false, dragStartX = 0, dragStartY = 0;
 
     const arTexts = {
       es: {
         permTitle: 'Ver plato en tu mesa (3D / AR)',
-        permDesc: 'Necesitamos activar tu cámara para colocar el plato en 3D sobre tu mesa real y que puedas moverte alrededor de él.',
+        permDesc: 'Necesitamos activar tu cámara para colocar el plato sobre tu mesa real y que puedas verlo en tamaño real.',
         permPrivacy: 'La imagen de tu mesa no se graba ni se guarda.',
         permCta: 'Activar cámara',
         permBack: 'Volver al plato',
         switchCam: 'Cambiar cámara',
-        scanText: 'Mueve lentamente la cámara sobre la mesa para colocar el plato',
+        scanText: 'Apunta con tu cámara a la mesa y ajusta el plato',
         recenter: 'Recentrar',
         add: 'Añadir a mi pedido',
         deniedTitle: 'Cámara no disponible',
-        deniedDesc: 'Para ver el plato sobre tu mesa, permite el acceso a la cámara en los ajustes de tu navegador (icono del candado junto a la dirección web) o explora la vista 3D interactiva.',
-        deniedFallback: 'Ver en 3D sin cámara',
+        deniedDesc: 'Para ver el plato sobre tu mesa, permite el acceso a la cámara en los ajustes de tu navegador (icono del candado junto a la dirección web) o explora la vista previa sin cámara.',
+        deniedFallback: 'Ver plato sin cámara',
         deniedRetry: 'Reintentar cámara',
         deniedClose: 'Volver al menú'
       },
       en: {
         permTitle: 'See dish on your table (3D / AR)',
-        permDesc: 'We need camera access to place the 3D dish on your real table so you can move around it.',
+        permDesc: 'We need camera access to place the dish on your real table so you can preview it at real scale.',
         permPrivacy: 'Your camera view is not recorded or saved.',
         permCta: 'Enable Camera',
         permBack: 'Back to Dish',
         switchCam: 'Switch camera',
-        scanText: 'Slowly move your camera over the table to place the dish',
+        scanText: 'Point your camera at the table and adjust the dish',
         recenter: 'Recenter',
         add: 'Add to my order',
         deniedTitle: 'Camera unavailable',
-        deniedDesc: 'To see the dish on your table, allow camera access in your browser settings (lock icon next to the URL) or explore the interactive 3D view.',
-        deniedFallback: 'View 3D without camera',
+        deniedDesc: 'To see the dish on your table, allow camera access in your browser settings (lock icon next to the URL) or explore the preview without camera.',
+        deniedFallback: 'View dish without camera',
         deniedRetry: 'Retry Camera',
         deniedClose: 'Back to menu'
       }
@@ -947,6 +1073,61 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     const arVideo = document.getElementById('ar-camera-video');
     const arStudioBg = document.getElementById('ar-studio-bg');
     const arScanBanner = document.getElementById('ar-scan-banner');
+    const mvEl = document.getElementById('ar-model-viewer');
+    const photoWrapper = document.getElementById('ar-photo-wrapper');
+    const photoImg = document.getElementById('ar-photo-preview');
+    const stageEl = document.getElementById('modal-3d-stage');
+
+    function updatePhotoTransform() {
+      photoWrapper.style.transform = `translate(${photoPosX}px, ${photoPosY}px) scale(${photoScale})`;
+    }
+
+    stageEl.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch' || current3DItem.glbUrl) return;
+      draggingPhoto = true; dragStartX = e.clientX; dragStartY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!draggingPhoto || e.pointerType === 'touch') return;
+      photoPosX += e.clientX - dragStartX;
+      photoPosY += e.clientY - dragStartY;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      updatePhotoTransform();
+    });
+    window.addEventListener('pointerup', () => { draggingPhoto = false; });
+
+    stageEl.addEventListener('touchstart', e => {
+      if (current3DItem.glbUrl || !e.touches.length) return;
+      draggingPhoto = true; dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+    }, { passive: true });
+    stageEl.addEventListener('touchmove', e => {
+      if (!draggingPhoto || current3DItem.glbUrl || !e.touches.length) return;
+      e.preventDefault();
+      photoPosX += e.touches[0].clientX - dragStartX;
+      photoPosY += e.touches[0].clientY - dragStartY;
+      dragStartX = e.touches[0].clientX; dragStartY = e.touches[0].clientY;
+      updatePhotoTransform();
+    }, { passive: false });
+    stageEl.addEventListener('touchend', () => { draggingPhoto = false; });
+
+    function getDishInfo(title) {
+      const entry = DISH_CATALOG[title];
+      if (entry) return entry;
+      const t = title.toLowerCase();
+      let allergensEs = 'Consultar alérgenos', allergensEn = 'Ask staff';
+      if (t.includes('salmón') || t.includes('atún')) { allergensEs = 'Gluten · Pescado'; allergensEn = 'Gluten · Fish'; }
+      else if (t.includes('tortilla') || t.includes('huevo')) { allergensEs = 'Gluten · Huevo'; allergensEn = 'Gluten · Egg'; }
+      else if (t.includes('queso') || t.includes('croissant') || t.includes('sandwich')) { allergensEs = 'Gluten · Lácteos'; allergensEn = 'Gluten · Dairy'; }
+      else if (t.includes('tostada') || t.includes('bocadillo')) { allergensEs = 'Gluten'; allergensEn = 'Gluten'; }
+      else if (t.includes('batido')) { allergensEs = 'Fruta natural'; allergensEn = 'Fresh fruit'; }
+      return { en: title, glbUrl: null, photoUrl: current3DItem.photoUrl, allergensEs, allergensEn };
+    }
+
+    function updateARDishLabels() {
+      const info = getDishInfo(current3DItem.title);
+      document.getElementById('modal-3d-title').textContent = arLang === 'en' ? (info.en || current3DItem.title) : current3DItem.title;
+      document.getElementById('modal-3d-price').textContent = current3DItem.price;
+      document.getElementById('ar-allergen-badge').textContent = arLang === 'en' ? info.allergensEn : info.allergensEs;
+    }
 
     function setARLang(lang) {
       arLang = lang;
@@ -974,6 +1155,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         b.classList.toggle('bg-[#6F4E37]', lang === 'en');
         b.classList.toggle('text-white', lang === 'en');
       });
+      if (current3DItem.title) updateARDishLabels();
       if (typeof setLang === 'function') setLang(lang);
     }
 
@@ -981,33 +1163,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('ar-state-permission').classList.toggle('hidden', state !== 'permission');
       document.getElementById('ar-state-stage').classList.toggle('hidden', state !== 'stage');
       document.getElementById('ar-state-denied').classList.toggle('hidden', state !== 'denied');
-      if (state === 'stage') {
-        requestAnimationFrame(() => {
-          if (window.resizeThreeAR) window.resizeThreeAR();
-          if (window.setThreeARDish) window.setThreeARDish(current3DItem.title);
-        });
-      }
     }
 
     function zoom3DModal(delta) {
-      if (window.zoomThreeAR) window.zoomThreeAR(delta);
+      photoScale = Math.min(1.8, Math.max(0.55, photoScale + delta));
+      updatePhotoTransform();
     }
 
     function nudgeModel(dx, dy) {
-      if (window.nudgeThreeAR) window.nudgeThreeAR(dx, dy);
+      photoPosX += dx;
+      photoPosY += dy;
+      updatePhotoTransform();
     }
 
     function recenterARDish() {
-      if (window.recenterThreeAR) window.recenterThreeAR();
-    }
-
-    function getDishAllergens(title) {
-      const t = title.toLowerCase();
-      if (t.includes('salmón') || t.includes('atún')) return arLang === 'en' ? 'Gluten · Fish' : 'Gluten · Pescado';
-      if (t.includes('brunch') || t.includes('tortilla') || t.includes('huevo')) return arLang === 'en' ? 'Gluten · Egg' : 'Gluten · Huevo';
-      if (t.includes('cappuccino') || t.includes('chocolate') || t.includes('queso') || t.includes('croissant') || t.includes('sandwich')) return arLang === 'en' ? 'Gluten · Dairy' : 'Gluten · Lácteos';
-      if (t.includes('tostada') || t.includes('bocadillo') || t.includes('empanada') || t.includes('desayuno')) return 'Gluten';
-      return arLang === 'en' ? 'Ask staff' : 'Consultar alérgenos';
+      photoScale = 1; photoPosX = 0; photoPosY = 0;
+      updatePhotoTransform();
+      if (mvEl && current3DItem.glbUrl) mvEl.cameraOrbit = 'auto auto auto';
     }
 
     async function requestARCamera(facing = currentFacing) {
@@ -1056,15 +1228,30 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function open3DPreview(title, price, img, numericPrice = 0) {
-      current3DItem = { title, numericPrice, img };
-      document.getElementById('modal-3d-title').textContent = title;
-      document.getElementById('modal-3d-price').textContent = price;
-      document.getElementById('ar-allergen-badge').textContent = getDishAllergens(title);
+      const catalog = DISH_CATALOG[title];
+      const glbUrl = catalog && catalog.glbUrl ? catalog.glbUrl : null;
+      const photoUrl = (catalog && catalog.photoUrl) ? catalog.photoUrl : img;
+
+      current3DItem = { title, price, numericPrice, glbUrl, photoUrl };
+      recenterARDish();
+
+      if (glbUrl) {
+        mvEl.src = glbUrl;
+        mvEl.classList.remove('hidden');
+        photoWrapper.classList.add('hidden');
+      } else {
+        mvEl.removeAttribute('src');
+        mvEl.classList.add('hidden');
+        photoImg.src = photoUrl;
+        photoImg.alt = title;
+        photoWrapper.classList.remove('hidden');
+      }
+
       setARLang(document.documentElement.lang === 'en' ? 'en' : 'es');
+      updateARDishLabels();
       showARState('permission');
       document.getElementById('modal-3d').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      if (window.recenterThreeAR) window.recenterThreeAR();
     }
 
     function close3DModal() {
@@ -1077,480 +1264,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (current3DItem.numericPrice > 0) addToOrder(current3DItem.title, current3DItem.numericPrice);
       close3DModal();
     }
-  </script>
-
-  <!-- Direct Real-Time Three.js 3D Scene (PBR Materials, Soft Env Lighting & .glb Loader) -->
-  <script type="module">
-    import * as THREE from 'https://esm.sh/three@0.169.0';
-    import { RoomEnvironment } from 'https://esm.sh/three@0.169.0/examples/jsm/environments/RoomEnvironment.js';
-    import { GLTFLoader } from 'https://esm.sh/three@0.169.0/examples/jsm/loaders/GLTFLoader.js';
-
-    // Optional external .glb models per dish (falls back to procedural 3D scene when null or missing)
-    const DISH_GLB_MODELS = {
-      // 'Desayuno con Zumo': '../modelos/desayuno_con_zumo.glb',
-      // 'Brunch La Alegría': '../modelos/brunch_la_alegria.glb',
-    };
-
-    const canvas = document.getElementById('ar-three-canvas');
-    const stageEl = document.getElementById('modal-3d-stage');
-
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
-
-    const scene = new THREE.Scene();
-
-    // Soft studio environment reflections for ceramic, glass & juicy tomato highlights
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.72;
-
-    // Pulled-back camera so the meal occupies ~55-65% of the viewport height, showing more table
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 10);
-    camera.position.set(0, 0.42, 0.72);
-    camera.lookAt(0, 0.03, 0);
-
-    // Warm Cafe Lighting + Soft Contact Shadows
-    const hemi = new THREE.HemisphereLight(0xfff8ee, 0x6b4c38, 0.9);
-    scene.add(hemi);
-
-    const keyLight = new THREE.DirectionalLight(0xfff3de, 1.85);
-    keyLight.position.set(0.48, 0.95, 0.58);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.radius = 4;
-    keyLight.shadow.camera.near = 0.1;
-    keyLight.shadow.camera.far = 2.5;
-    keyLight.shadow.camera.left = -0.38;
-    keyLight.shadow.camera.right = 0.38;
-    keyLight.shadow.camera.top = 0.38;
-    keyLight.shadow.camera.bottom = -0.38;
-    keyLight.shadow.bias = -0.0008;
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(0xffeedd, 0.55);
-    fillLight.position.set(-0.55, 0.45, -0.35);
-    scene.add(fillLight);
-
-    // Transparent shadow-receiving table plane
-    const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.5, 2.5),
-      new THREE.ShadowMaterial({ opacity: 0.38 })
-    );
-    shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = 0;
-    shadowPlane.receiveShadow = true;
-    scene.add(shadowPlane);
-
-    const mealRoot = new THREE.Group();
-    scene.add(mealRoot);
-
-    const gltfLoader = new GLTFLoader();
-    const glbModelCache = new Map();
-
-    function makeTexture(drawFn, size = 256) {
-      const c = document.createElement('canvas');
-      c.width = size; c.height = size;
-      drawFn(c.getContext('2d'), size);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      return tex;
-    }
-
-    function createCeramicPlate(radius = 0.145) {
-      const pts = [
-        new THREE.Vector2(0, 0.001),
-        new THREE.Vector2(radius * 0.60, 0.002),
-        new THREE.Vector2(radius * 0.84, 0.014),
-        new THREE.Vector2(radius * 0.98, 0.025),
-        new THREE.Vector2(radius, 0.029),
-        new THREE.Vector2(radius * 0.96, 0.031),
-        new THREE.Vector2(radius * 0.81, 0.019),
-        new THREE.Vector2(radius * 0.58, 0.008),
-        new THREE.Vector2(0, 0.008)
-      ];
-      const geo = new THREE.LatheGeometry(pts, 56);
-      const mat = new THREE.MeshPhysicalMaterial({
-        color: 0xfbf8f3,
-        roughness: 0.16,
-        metalness: 0.02,
-        clearcoat: 0.45,
-        clearcoatRoughness: 0.14
-      });
-      const plate = new THREE.Mesh(geo, mat);
-      plate.castShadow = true;
-      plate.receiveShadow = true;
-      return plate;
-    }
-
-    function createArtisanBreadShape(w, d) {
-      const s = new THREE.Shape();
-      const hw = w / 2, hd = d / 2;
-      s.moveTo(-hw + 0.012, -hd);
-      s.quadraticCurveTo(0, -hd - 0.005, hw - 0.012, -hd);
-      s.quadraticCurveTo(hw + 0.004, -hd, hw + 0.002, 0);
-      s.quadraticCurveTo(hw + 0.004, hd, hw - 0.014, hd);
-      s.quadraticCurveTo(0, hd + 0.008, -hw + 0.014, hd);
-      s.quadraticCurveTo(-hw - 0.004, hd, -hw - 0.002, 0);
-      s.quadraticCurveTo(-hw - 0.004, -hd, -hw + 0.012, -hd);
-      return s;
-    }
-
-    function createToastWithTomato(hasAvocado = false, hasHam = true) {
-      const group = new THREE.Group();
-
-      // Organic beveled toasted bread slice
-      const breadTex = makeTexture((ctx, s) => {
-        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.1, s / 2, s / 2, s * 0.65);
-        grad.addColorStop(0, '#e2b278');
-        grad.addColorStop(0.7, '#c98846');
-        grad.addColorStop(1, '#8c4c1c');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 320; i++) {
-          ctx.fillStyle = i % 2 ? 'rgba(105,52,16,0.25)' : 'rgba(250,224,182,0.34)';
-          ctx.beginPath();
-          ctx.arc(Math.random() * s, Math.random() * s, 1.5 + Math.random() * 4.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-      const breadGeo = new THREE.ExtrudeGeometry(createArtisanBreadShape(0.135, 0.088), {
-        depth: 0.016,
-        bevelEnabled: true,
-        bevelThickness: 0.004,
-        bevelSize: 0.005,
-        bevelSegments: 4
-      });
-      breadGeo.rotateX(-Math.PI / 2);
-      const breadMat = new THREE.MeshStandardMaterial({
-        map: breadTex,
-        bumpMap: breadTex,
-        bumpScale: 0.0025,
-        roughness: 0.78
-      });
-      const bread = new THREE.Mesh(breadGeo, breadMat);
-      bread.position.y = 0.010;
-      bread.castShadow = true;
-      bread.receiveShadow = true;
-      group.add(bread);
-
-      // Juicy crushed red tomato layer with subtle olive oil gloss variation
-      const tomTex = makeTexture((ctx, s) => {
-        ctx.fillStyle = '#c4241a';
-        ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 260; i++) {
-          ctx.fillStyle = i % 4 === 0 ? 'rgba(255,210,120,0.42)' : (i % 2 ? 'rgba(255,95,70,0.48)' : 'rgba(135,12,10,0.45)');
-          ctx.beginPath();
-          ctx.arc(Math.random() * s, Math.random() * s, 1.5 + Math.random() * 4.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
-      const tomGeo = new THREE.ExtrudeGeometry(createArtisanBreadShape(0.118, 0.072), {
-        depth: 0.004,
-        bevelEnabled: true,
-        bevelThickness: 0.0025,
-        bevelSize: 0.003,
-        bevelSegments: 3
-      });
-      tomGeo.rotateX(-Math.PI / 2);
-      const tomato = new THREE.Mesh(
-        tomGeo,
-        new THREE.MeshPhysicalMaterial({
-          map: tomTex,
-          bumpMap: tomTex,
-          bumpScale: 0.002,
-          roughness: 0.18,
-          clearcoat: 0.65,
-          clearcoatRoughness: 0.12
-        })
-      );
-      tomato.position.y = 0.029;
-      tomato.castShadow = true;
-      group.add(tomato);
-
-      if (hasHam) {
-        for (let i = 0; i < 3; i++) {
-          const ham = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.027, 0.027, 0.004, 24),
-            new THREE.MeshPhysicalMaterial({ color: 0xb23432, roughness: 0.28, clearcoat: 0.25 })
-          );
-          ham.scale.set(1.25, 1, 0.84);
-          ham.position.set(-0.032 + i * 0.032, 0.037 + (i % 2) * 0.002, (i % 2 ? 0.006 : -0.006));
-          ham.rotation.y = (i - 1) * 0.28;
-          ham.castShadow = true;
-          group.add(ham);
-        }
-      }
-
-      if (hasAvocado) {
-        for (let i = 0; i < 4; i++) {
-          const avo = new THREE.Mesh(
-            new THREE.BoxGeometry(0.021, 0.005, 0.052),
-            new THREE.MeshPhysicalMaterial({ color: 0x7cb342, roughness: 0.36, clearcoat: 0.2 })
-          );
-          avo.position.set(-0.038 + i * 0.025, 0.037, 0);
-          avo.rotation.z = 0.12;
-          avo.castShadow = true;
-          group.add(avo);
-        }
-      }
-      return group;
-    }
-
-    function createCoffeeCup() {
-      const group = new THREE.Group();
-      const saucer = createCeramicPlate(0.068);
-      saucer.scale.set(1, 0.72, 1);
-      group.add(saucer);
-
-      // Ceramic cup with realistic wall thickness & rounded lip
-      const cupPts = [
-        new THREE.Vector2(0, 0.007),
-        new THREE.Vector2(0.027, 0.007),
-        new THREE.Vector2(0.031, 0.012),
-        new THREE.Vector2(0.044, 0.066),
-        new THREE.Vector2(0.042, 0.069),
-        new THREE.Vector2(0.039, 0.066),
-        new THREE.Vector2(0.026, 0.015),
-        new THREE.Vector2(0, 0.014)
-      ];
-      const cupMat = new THREE.MeshPhysicalMaterial({
-        color: 0xfbf8f3,
-        roughness: 0.16,
-        metalness: 0.02,
-        clearcoat: 0.5,
-        clearcoatRoughness: 0.12
-      });
-      const cup = new THREE.Mesh(new THREE.LatheGeometry(cupPts, 48), cupMat);
-      cup.castShadow = true;
-      cup.receiveShadow = true;
-      group.add(cup);
-
-      // Cup handle
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0048, 14, 28, Math.PI), cupMat);
-      handle.position.set(0.041, 0.040, 0);
-      handle.rotation.z = -Math.PI / 2;
-      handle.castShadow = true;
-      group.add(handle);
-
-      // Creamy latte foam gradient
-      const foamTex = makeTexture((ctx, s) => {
-        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.04, s / 2, s / 2, s * 0.48);
-        grad.addColorStop(0, '#fffdf9');
-        grad.addColorStop(0.45, '#f5e2c6');
-        grad.addColorStop(0.82, '#c88c55');
-        grad.addColorStop(1, '#7a451a');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, s, s);
-      });
-      const foam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.039, 0.038, 0.004, 36),
-        new THREE.MeshStandardMaterial({ map: foamTex, roughness: 0.46 })
-      );
-      foam.position.y = 0.061;
-      group.add(foam);
-      return group;
-    }
-
-    function createOrangeJuiceGlass(juiceColor = 0xf59e0b) {
-      const group = new THREE.Group();
-      // Translucent crystal glass with reflections
-      const glassPts = [
-        new THREE.Vector2(0, 0.001),
-        new THREE.Vector2(0.027, 0.001),
-        new THREE.Vector2(0.036, 0.114),
-        new THREE.Vector2(0.034, 0.116),
-        new THREE.Vector2(0.032, 0.114),
-        new THREE.Vector2(0.024, 0.010),
-        new THREE.Vector2(0, 0.010)
-      ];
-      const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xffffff,
-        transparent: true,
-        opacity: 0.34,
-        roughness: 0.05,
-        metalness: 0.08,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.04
-      });
-      const glass = new THREE.Mesh(new THREE.LatheGeometry(glassPts, 40), glassMat);
-      glass.castShadow = true;
-      group.add(glass);
-
-      // Orange juice body
-      const juice = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.031, 0.0235, 0.084, 32),
-        new THREE.MeshPhysicalMaterial({ color: juiceColor, roughness: 0.16, clearcoat: 0.35 })
-      );
-      juice.position.y = 0.052;
-      juice.castShadow = true;
-      group.add(juice);
-
-      // Slightly translucent top juice meniscus
-      const topJuice = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0315, 0.031, 0.008, 32),
-        new THREE.MeshPhysicalMaterial({ color: juiceColor, transparent: true, opacity: 0.78, roughness: 0.1 })
-      );
-      topJuice.position.y = 0.095;
-      group.add(topJuice);
-      return group;
-    }
-
-    function buildProceduralMeal(title = '') {
-      while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
-      const t = title.toLowerCase();
-
-      if (t.includes('batido')) {
-        const color = t.includes('fresa') || t.includes('mora') ? 0xe11d48 : (t.includes('guanábana') ? 0xf3f4f6 : 0xf59e0b);
-        const glass = createOrangeJuiceGlass(color);
-        glass.scale.setScalar(1.3);
-        mealRoot.add(glass);
-        return;
-      }
-
-      const plate = createCeramicPlate(0.145);
-      plate.position.set(-0.045, 0, 0.02);
-      mealRoot.add(plate);
-
-      const hasAvo = t.includes('aguacate') || t.includes('brunch');
-      const toast = createToastWithTomato(hasAvo, !t.includes('atún'));
-      toast.position.set(-0.045, 0.002, 0.02);
-      toast.rotation.y = 0.2;
-      mealRoot.add(toast);
-
-      const cup = createCoffeeCup();
-      cup.position.set(0.132, 0, -0.042);
-      mealRoot.add(cup);
-
-      const juice = createOrangeJuiceGlass(0xf59e0b);
-      juice.position.set(0.142, 0, 0.072);
-      mealRoot.add(juice);
-    }
-
-    function normalizeGLBModel(root) {
-      root.traverse((obj) => {
-        if (obj.isMesh) {
-          obj.castShadow = true;
-          obj.receiveShadow = true;
-        }
-      });
-      const box = new THREE.Box3().setFromObject(root);
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      const maxDim = Math.max(size.x, size.y, size.z) || 1;
-      const targetSize = 0.34;
-      const scale = targetSize / maxDim;
-      root.scale.setScalar(scale);
-
-      const scaledBox = new THREE.Box3().setFromObject(root);
-      const center = new THREE.Vector3();
-      scaledBox.getCenter(center);
-      root.position.set(-center.x, -scaledBox.min.y, -center.z);
-    }
-
-    function loadDish3D(title = '') {
-      const glbUrl = DISH_GLB_MODELS[title];
-      if (!glbUrl) {
-        buildProceduralMeal(title);
-        return;
-      }
-      if (glbModelCache.has(glbUrl)) {
-        while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
-        mealRoot.add(glbModelCache.get(glbUrl).clone());
-        return;
-      }
-      gltfLoader.load(
-        glbUrl,
-        (gltf) => {
-          const model = gltf.scene;
-          normalizeGLBModel(model);
-          glbModelCache.set(glbUrl, model);
-          while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
-          mealRoot.add(model.clone());
-        },
-        undefined,
-        () => buildProceduralMeal(title)
-      );
-    }
-
-    // Touch / Pointer 360° Orbit & Pinch Zoom
-    let rotY = 0.38, rotX = 0.06, mealScale = 0.85, posX = 0, posZ = 0;
-    let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
-
-    function getTouchDist(touches) {
-      return Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
-    }
-
-    canvas.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'touch') return;
-      dragging = true; lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('pointermove', e => {
-      if (!dragging || e.pointerType === 'touch') return;
-      rotY += (e.clientX - lastX) * 0.012;
-      rotX = Math.max(-0.35, Math.min(0.45, rotX + (e.clientY - lastY) * 0.008));
-      lastX = e.clientX; lastY = e.clientY;
-    });
-    window.addEventListener('pointerup', () => { dragging = false; });
-
-    canvas.addEventListener('touchstart', e => {
-      if (e.touches.length === 1) {
-        dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
-      } else if (e.touches.length === 2) {
-        dragging = false; pinchDist = getTouchDist(e.touches);
-      }
-    }, { passive: true });
-
-    canvas.addEventListener('touchmove', e => {
-      e.preventDefault();
-      if (e.touches.length === 1 && dragging) {
-        const x = e.touches[0].clientX, y = e.touches[0].clientY;
-        rotY += (x - lastX) * 0.014;
-        rotX = Math.max(-0.35, Math.min(0.45, rotX + (y - lastY) * 0.008));
-        lastX = x; lastY = y;
-      } else if (e.touches.length === 2) {
-        const d = getTouchDist(e.touches);
-        if (pinchDist > 0) mealScale = Math.max(0.5, Math.min(1.65, mealScale * (d / pinchDist)));
-        pinchDist = d;
-      }
-    }, { passive: false });
-
-    canvas.addEventListener('touchend', () => { dragging = false; pinchDist = 0; });
-
-    function resizeRenderer() {
-      const w = stageEl.clientWidth || 360;
-      const h = stageEl.clientHeight || 640;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
-    }
-    window.addEventListener('resize', resizeRenderer);
-
-    window.resizeThreeAR = resizeRenderer;
-    window.setThreeARDish = (title) => loadDish3D(title);
-    window.zoomThreeAR = (d) => { mealScale = Math.max(0.5, Math.min(1.65, mealScale + d)); };
-    window.nudgeThreeAR = (dx, dy) => { posX += dx * 0.0015; posZ += dy * 0.0015; };
-    window.recenterThreeAR = () => { rotY = 0.38; rotX = 0.06; mealScale = 0.85; posX = 0; posZ = 0; };
-
-    buildProceduralMeal('Desayuno con Zumo');
-    resizeRenderer();
-
-    function animate() {
-      requestAnimationFrame(animate);
-      if (!dragging && !document.getElementById('ar-state-stage').classList.contains('hidden')) {
-        rotY += 0.0035;
-      }
-      mealRoot.rotation.y = rotY;
-      mealRoot.rotation.x = rotX;
-      mealRoot.scale.setScalar(mealScale);
-      mealRoot.position.set(posX, 0, posZ);
-      renderer.render(scene, camera);
-    }
-    animate();
   </script>
 </body>
 </html>
