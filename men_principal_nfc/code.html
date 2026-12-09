@@ -1004,6 +1004,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('ar-state-permission').classList.toggle('hidden', state !== 'permission');
       document.getElementById('ar-state-stage').classList.toggle('hidden', state !== 'stage');
       document.getElementById('ar-state-denied').classList.toggle('hidden', state !== 'denied');
+      if (state === 'stage') {
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'));
+          if (window.loadProceduralDish3D && current3DItem.title) {
+            window.loadProceduralDish3D(current3DItem.title, current3DItem.img);
+          }
+        });
+      }
     }
 
     function updateMVTransform() {
@@ -1082,16 +1090,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
 
     function open3DPreview(title, price, img, numericPrice = 0) {
-      current3DItem = { title, numericPrice };
+      current3DItem = { title, numericPrice, img };
       recenterARDish();
       document.getElementById('modal-3d-title').textContent = title;
       document.getElementById('modal-3d-price').textContent = price;
       document.getElementById('ar-allergen-badge').textContent = getDishAllergens(title);
-      if (window.loadProceduralDish3D) window.loadProceduralDish3D(title, img);
       setARLang(document.documentElement.lang === 'en' ? 'en' : 'es');
       showARState('permission');
       document.getElementById('modal-3d').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
+      if (window.loadProceduralDish3D) window.loadProceduralDish3D(title, img);
     }
 
     function close3DModal() {
@@ -1314,12 +1322,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     function loadDishTexture(url) {
       return new Promise((resolve) => {
         if (!url) return resolve(null);
-        texLoader.load(
-          url,
-          (tex) => { tex.colorSpace = THREE.SRGBColorSpace; resolve(tex); },
-          undefined,
-          () => resolve(null)
-        );
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.onload = () => {
+          // Downscale to 512x512 so GLTFExporter builds a fast, lightweight .glb
+          const c = document.createElement('canvas');
+          c.width = 512; c.height = 512;
+          const ctx = c.getContext('2d');
+          const minSide = Math.min(image.width, image.height);
+          const sx = (image.width - minSide) / 2;
+          const sy = (image.height - minSide) / 2;
+          ctx.drawImage(image, sx, sy, minSide, minSide, 0, 0, 512, 512);
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          resolve(tex);
+        };
+        image.onerror = () => resolve(null);
+        image.src = url;
       });
     }
 
@@ -1329,25 +1348,40 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       const key = `${title}::${imgUrl || ''}`;
 
       if (glbCache.has(key)) {
-        mv.src = glbCache.get(key);
+        if (mv.src !== glbCache.get(key)) mv.src = glbCache.get(key);
         return;
       }
 
       const scene = buildSceneForDish(title);
       const dishTex = await loadDishTexture(imgUrl);
       if (dishTex) {
-        // Add a realistic 3D textured dish medallion/surface inside the ceramic plate/glass
+        // Place the real dish photo as a 3D ceramic-plated surface with clean circular UVs
+        const plate = buildCeramicPlate(0.145);
         const photoDisc = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.105, 0.105, 0.012, 48),
-          new THREE.MeshStandardMaterial({ map: dishTex, roughness: 0.38, metalness: 0.04 })
+          new THREE.CircleGeometry(0.112, 48),
+          new THREE.MeshStandardMaterial({ map: dishTex, roughness: 0.35, metalness: 0.04 })
         );
-        photoDisc.position.set(0, 0.014, 0);
-        const plate = buildCeramicPlate(0.138);
-        const wrapper = new THREE.Group();
-        wrapper.add(plate);
-        wrapper.add(photoDisc);
+        photoDisc.rotation.x = -Math.PI / 2;
+        photoDisc.position.set(0, 0.011, 0);
+
+        const dishGroup = new THREE.Group();
+        dishGroup.add(plate);
+        dishGroup.add(photoDisc);
+
         scene.clear();
-        scene.add(wrapper);
+        scene.add(dishGroup);
+
+        // For Brunch / Desayunos, also keep the 3D coffee cup & orange juice beside the plate
+        const t = title.toLowerCase();
+        if (t.includes('brunch') || t.includes('desayuno con zumo')) {
+          dishGroup.position.set(-0.045, 0, 0.015);
+          const cup = buildCoffeeCup();
+          cup.position.set(0.135, 0, -0.045);
+          scene.add(cup);
+          const juice = buildOrangeJuiceGlass(0xf59e0b);
+          juice.position.set(0.145, 0, 0.07);
+          scene.add(juice);
+        }
       }
       const exporter = new GLTFExporter();
       exporter.parse(
