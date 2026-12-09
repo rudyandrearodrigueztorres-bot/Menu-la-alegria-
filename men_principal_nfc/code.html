@@ -143,7 +143,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/modelviewer/3.5.0/model-viewer.min.js"></script>
 </head>
 <body class="bg-light-surface text-light-on-surface font-body antialiased">
   <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
@@ -711,28 +710,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- Real 3D Model-Viewer Stage over Live Camera -->
-        <div id="modal-3d-stage" class="absolute inset-0 flex items-center justify-center overflow-hidden">
-          <div id="ar-mv-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="transform: translate(0px, 0px) scale(1);">
-            <model-viewer
-              id="ar-model-viewer"
-              alt="Plato 3D Cafetería La Alegría"
-              camera-controls
-              auto-rotate
-              auto-rotate-delay="1200"
-              rotation-per-second="18deg"
-              shadow-intensity="1"
-              shadow-softness="0.85"
-              exposure="1.05"
-              ar
-              ar-modes="webxr scene-viewer quick-look"
-              camera-orbit="25deg 58deg 105%"
-              min-camera-orbit="auto 20deg 55%"
-              max-camera-orbit="auto 85deg 180%"
-              interaction-prompt="none"
-              style="width: 100%; height: 100%; background-color: transparent; --poster-color: transparent;">
-            </model-viewer>
-          </div>
+        <!-- Real-Time Transparent Three.js 3D Canvas over Live Camera -->
+        <div id="modal-3d-stage" class="absolute inset-0 z-20 flex items-center justify-center overflow-hidden" style="touch-action: none;">
+          <canvas id="ar-three-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
         </div>
 
         <!-- Bottom Floating Controls -->
@@ -925,9 +905,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('order-total').textContent = orderTotal.toFixed(2).replace('.', ',') + ' €';
     }
 
-    let mvScale = 1, mvOffsetX = 0, mvOffsetY = 0;
     let arStream = null, currentFacing = 'environment';
-    let current3DItem = { title: '', numericPrice: 0 };
+    let current3DItem = { title: '', numericPrice: 0, img: '' };
     let arLang = 'es', scanTimer = null;
 
     const arTexts = {
@@ -965,8 +944,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
     };
 
-    const mvWrapper = document.getElementById('ar-mv-wrapper');
-    const mvEl = document.getElementById('ar-model-viewer');
     const arVideo = document.getElementById('ar-camera-video');
     const arStudioBg = document.getElementById('ar-studio-bg');
     const arScanBanner = document.getElementById('ar-scan-banner');
@@ -1006,33 +983,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       document.getElementById('ar-state-denied').classList.toggle('hidden', state !== 'denied');
       if (state === 'stage') {
         requestAnimationFrame(() => {
-          window.dispatchEvent(new Event('resize'));
-          if (window.loadProceduralDish3D && current3DItem.title) {
-            window.loadProceduralDish3D(current3DItem.title, current3DItem.img);
-          }
+          if (window.resizeThreeAR) window.resizeThreeAR();
+          if (window.setThreeARDish) window.setThreeARDish(current3DItem.title);
         });
       }
     }
 
-    function updateMVTransform() {
-      mvWrapper.style.transform = `translate(${mvOffsetX}px, ${mvOffsetY}px) scale(${mvScale})`;
-    }
-
     function zoom3DModal(delta) {
-      mvScale = Math.min(1.6, Math.max(0.65, mvScale + delta));
-      updateMVTransform();
+      if (window.zoomThreeAR) window.zoomThreeAR(delta);
     }
 
     function nudgeModel(dx, dy) {
-      mvOffsetX += dx;
-      mvOffsetY += dy;
-      updateMVTransform();
+      if (window.nudgeThreeAR) window.nudgeThreeAR(dx, dy);
     }
 
     function recenterARDish() {
-      mvScale = 1; mvOffsetX = 0; mvOffsetY = 0;
-      updateMVTransform();
-      if (mvEl) mvEl.cameraOrbit = '25deg 58deg 105%';
+      if (window.recenterThreeAR) window.recenterThreeAR();
     }
 
     function getDishAllergens(title) {
@@ -1091,7 +1057,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     function open3DPreview(title, price, img, numericPrice = 0) {
       current3DItem = { title, numericPrice, img };
-      recenterARDish();
       document.getElementById('modal-3d-title').textContent = title;
       document.getElementById('modal-3d-price').textContent = price;
       document.getElementById('ar-allergen-badge').textContent = getDishAllergens(title);
@@ -1099,7 +1064,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       showARState('permission');
       document.getElementById('modal-3d').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
-      if (window.loadProceduralDish3D) window.loadProceduralDish3D(title, img);
+      if (window.recenterThreeAR) window.recenterThreeAR();
     }
 
     function close3DModal() {
@@ -1114,15 +1079,59 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     }
   </script>
 
-  <!-- Three.js Procedural 3D Meal Generator -> Exports real .glb into <model-viewer> -->
+  <!-- Direct Real-Time Three.js 3D Scene (Transparent WebGL over Camera) -->
   <script type="module">
     import * as THREE from 'https://esm.sh/three@0.169.0';
-    import { GLTFExporter } from 'https://esm.sh/three@0.169.0/examples/jsm/exporters/GLTFExporter.js';
 
-    const glbCache = new Map();
-    let currentBlobUrl = null;
+    const canvas = document.getElementById('ar-three-canvas');
+    const stageEl = document.getElementById('modal-3d-stage');
 
-    function makeCanvasTexture(drawFn, size = 256) {
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 10);
+    camera.position.set(0, 0.34, 0.56);
+    camera.lookAt(0, 0.03, 0);
+
+    // Warm Cafe Lighting + Real Cast Shadows
+    const hemi = new THREE.HemisphereLight(0xfff7ed, 0x5c4033, 1.35);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 2.2);
+    keyLight.position.set(0.45, 0.85, 0.55);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.1;
+    keyLight.shadow.camera.far = 2.5;
+    keyLight.shadow.camera.left = -0.35;
+    keyLight.shadow.camera.right = 0.35;
+    keyLight.shadow.camera.top = 0.35;
+    keyLight.shadow.camera.bottom = -0.35;
+    keyLight.shadow.bias = -0.001;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xffeedd, 0.7);
+    fillLight.position.set(-0.5, 0.4, -0.3);
+    scene.add(fillLight);
+
+    // Transparent shadow-receiving table plane
+    const shadowPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.ShadowMaterial({ opacity: 0.45 })
+    );
+    shadowPlane.rotation.x = -Math.PI / 2;
+    shadowPlane.position.y = 0;
+    shadowPlane.receiveShadow = true;
+    scene.add(shadowPlane);
+
+    const mealRoot = new THREE.Group();
+    scene.add(mealRoot);
+
+    function makeTexture(drawFn, size = 256) {
       const c = document.createElement('canvas');
       c.width = size; c.height = size;
       drawFn(c.getContext('2d'), size);
@@ -1131,79 +1140,79 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       return tex;
     }
 
-    function buildCeramicPlate(radius = 0.145) {
+    function createCeramicPlate(radius = 0.145) {
       const pts = [
-        new THREE.Vector2(0, 0),
-        new THREE.Vector2(radius * 0.62, 0.002),
-        new THREE.Vector2(radius * 0.85, 0.012),
-        new THREE.Vector2(radius, 0.022),
-        new THREE.Vector2(radius, 0.026),
-        new THREE.Vector2(radius * 0.82, 0.015),
-        new THREE.Vector2(radius * 0.6, 0.006),
-        new THREE.Vector2(0, 0.006)
+        new THREE.Vector2(0, 0.001),
+        new THREE.Vector2(radius * 0.62, 0.003),
+        new THREE.Vector2(radius * 0.86, 0.015),
+        new THREE.Vector2(radius, 0.025),
+        new THREE.Vector2(radius, 0.030),
+        new THREE.Vector2(radius * 0.83, 0.019),
+        new THREE.Vector2(radius * 0.6, 0.008),
+        new THREE.Vector2(0, 0.008)
       ];
       const geo = new THREE.LatheGeometry(pts, 48);
-      const mat = new THREE.MeshStandardMaterial({ color: 0xfaf6f0, roughness: 0.22, metalness: 0.05 });
+      const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.04 });
       const plate = new THREE.Mesh(geo, mat);
       plate.castShadow = true;
       plate.receiveShadow = true;
       return plate;
     }
 
-    function buildToastWithTomato(hasAvocado = false, hasHam = true) {
+    function createToastWithTomato(hasAvocado = false, hasHam = true) {
       const group = new THREE.Group();
-      // Artisan toasted bread base
-      const breadTex = makeCanvasTexture((ctx, s) => {
-        ctx.fillStyle = '#d49a5a';
+
+      // Golden toasted artisan bread
+      const breadTex = makeTexture((ctx, s) => {
+        ctx.fillStyle = '#d69c5c';
         ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 240; i++) {
-          ctx.fillStyle = i % 2 ? 'rgba(120,65,20,0.28)' : 'rgba(245,215,170,0.35)';
+        for (let i = 0; i < 260; i++) {
+          ctx.fillStyle = i % 2 ? 'rgba(130,68,22,0.28)' : 'rgba(248,220,175,0.38)';
           ctx.beginPath();
           ctx.arc(Math.random() * s, Math.random() * s, 2 + Math.random() * 5, 0, Math.PI * 2);
           ctx.fill();
         }
       });
+      const crustMat = new THREE.MeshStandardMaterial({ color: 0x85491c, roughness: 0.85 });
+      const crumbMat = new THREE.MeshStandardMaterial({ map: breadTex, roughness: 0.72 });
       const bread = new THREE.Mesh(
-        new THREE.BoxGeometry(0.145, 0.02, 0.092),
-        [
-          new THREE.MeshStandardMaterial({ color: 0x8b4f21, roughness: 0.85 }),
-          new THREE.MeshStandardMaterial({ color: 0x8b4f21, roughness: 0.85 }),
-          new THREE.MeshStandardMaterial({ map: breadTex, roughness: 0.78 }),
-          new THREE.MeshStandardMaterial({ color: 0x8b4f21, roughness: 0.85 }),
-          new THREE.MeshStandardMaterial({ color: 0x8b4f21, roughness: 0.85 }),
-          new THREE.MeshStandardMaterial({ color: 0x8b4f21, roughness: 0.85 })
-        ]
+        new THREE.BoxGeometry(0.148, 0.024, 0.095),
+        [crustMat, crustMat, crumbMat, crustMat, crustMat, crustMat]
       );
-      bread.position.y = 0.018;
+      bread.position.y = 0.02;
+      bread.castShadow = true;
+      bread.receiveShadow = true;
       group.add(bread);
 
-      // Grated fresh tomato layer
-      const tomTex = makeCanvasTexture((ctx, s) => {
-        ctx.fillStyle = '#c83228';
+      // Crushed red tomato layer with olive oil sheen
+      const tomTex = makeTexture((ctx, s) => {
+        ctx.fillStyle = '#cc2920';
         ctx.fillRect(0, 0, s, s);
-        for (let i = 0; i < 180; i++) {
-          ctx.fillStyle = i % 3 ? 'rgba(255,110,80,0.45)' : 'rgba(160,20,15,0.45)';
+        for (let i = 0; i < 220; i++) {
+          ctx.fillStyle = i % 3 ? 'rgba(255,105,75,0.5)' : 'rgba(150,15,12,0.5)';
           ctx.beginPath();
           ctx.arc(Math.random() * s, Math.random() * s, 2 + Math.random() * 4, 0, Math.PI * 2);
           ctx.fill();
         }
       });
       const tomato = new THREE.Mesh(
-        new THREE.BoxGeometry(0.132, 0.006, 0.078),
-        new THREE.MeshStandardMaterial({ map: tomTex, roughness: 0.25, metalness: 0.05 })
+        new THREE.BoxGeometry(0.132, 0.008, 0.08),
+        new THREE.MeshStandardMaterial({ map: tomTex, roughness: 0.22, metalness: 0.08 })
       );
-      tomato.position.y = 0.03;
+      tomato.position.y = 0.035;
+      tomato.castShadow = true;
       group.add(tomato);
 
       if (hasHam) {
         for (let i = 0; i < 3; i++) {
           const ham = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.028, 0.028, 0.004, 20),
-            new THREE.MeshStandardMaterial({ color: 0xb03a38, roughness: 0.35 })
+            new THREE.CylinderGeometry(0.028, 0.028, 0.005, 22),
+            new THREE.MeshStandardMaterial({ color: 0xb23432, roughness: 0.32 })
           );
-          ham.scale.set(1.2, 1, 0.85);
-          ham.position.set(-0.036 + i * 0.036, 0.035 + (i % 2) * 0.002, (i % 2 ? 0.006 : -0.006));
+          ham.scale.set(1.25, 1, 0.85);
+          ham.position.set(-0.035 + i * 0.035, 0.041 + (i % 2) * 0.002, (i % 2 ? 0.006 : -0.006));
           ham.rotation.y = (i - 1) * 0.28;
+          ham.castShadow = true;
           group.add(ham);
         }
       }
@@ -1211,191 +1220,192 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (hasAvocado) {
         for (let i = 0; i < 4; i++) {
           const avo = new THREE.Mesh(
-            new THREE.BoxGeometry(0.024, 0.005, 0.055),
-            new THREE.MeshStandardMaterial({ color: 0x7cb342, roughness: 0.42 })
+            new THREE.BoxGeometry(0.022, 0.006, 0.056),
+            new THREE.MeshStandardMaterial({ color: 0x7cb342, roughness: 0.4 })
           );
-          avo.position.set(-0.042 + i * 0.028, 0.035, 0);
+          avo.position.set(-0.04 + i * 0.027, 0.041, 0);
           avo.rotation.z = 0.12;
+          avo.castShadow = true;
           group.add(avo);
         }
       }
       return group;
     }
 
-    function buildCoffeeCup() {
+    function createCoffeeCup() {
       const group = new THREE.Group();
-      // Saucer
-      const saucer = buildCeramicPlate(0.068);
-      saucer.scale.set(1, 0.75, 1);
+      const saucer = createCeramicPlate(0.068);
+      saucer.scale.set(1, 0.72, 1);
       group.add(saucer);
 
-      // Cup body
-      const cupMat = new THREE.MeshStandardMaterial({ color: 0xfaf6f0, roughness: 0.2, metalness: 0.05 });
-      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.028, 0.058, 32), cupMat);
-      cup.position.y = 0.035;
+      const cupMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.04 });
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.030, 0.062, 32), cupMat);
+      cup.position.y = 0.037;
+      cup.castShadow = true;
+      cup.receiveShadow = true;
       group.add(cup);
 
-      // Handle
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0045, 12, 24, Math.PI), cupMat);
-      handle.position.set(0.04, 0.036, 0);
+      // Cup handle
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.005, 12, 24, Math.PI), cupMat);
+      handle.position.set(0.042, 0.038, 0);
       handle.rotation.z = -Math.PI / 2;
+      handle.castShadow = true;
       group.add(handle);
 
-      // Coffee + creamy latte foam top
-      const foamTex = makeCanvasTexture((ctx, s) => {
+      // Coffee + creamy microfoam
+      const foamTex = makeTexture((ctx, s) => {
         ctx.fillStyle = '#c98e5b';
         ctx.fillRect(0, 0, s, s);
-        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.05, s / 2, s / 2, s * 0.45);
-        grad.addColorStop(0, '#fff7ed');
-        grad.addColorStop(0.55, '#f5e1c8');
-        grad.addColorStop(1, '#8d5524');
+        const grad = ctx.createRadialGradient(s / 2, s / 2, s * 0.06, s / 2, s / 2, s * 0.46);
+        grad.addColorStop(0, '#fffaf2');
+        grad.addColorStop(0.55, '#f2dcc0');
+        grad.addColorStop(1, '#7c471b');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, s, s);
       });
       const foam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.038, 0.038, 0.004, 32),
-        new THREE.MeshStandardMaterial({ map: foamTex, roughness: 0.45 })
+        new THREE.CylinderGeometry(0.040, 0.040, 0.005, 32),
+        new THREE.MeshStandardMaterial({ map: foamTex, roughness: 0.42 })
       );
-      foam.position.y = 0.063;
+      foam.position.y = 0.067;
       group.add(foam);
       return group;
     }
 
-    function buildOrangeJuiceGlass(colorHex = 0xf59e0b) {
+    function createOrangeJuiceGlass(juiceColor = 0xf59e0b) {
       const group = new THREE.Group();
-      // Outer glass
       const glassMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff, transparent: true, opacity: 0.35, roughness: 0.08, metalness: 0.1
+        color: 0xffffff, transparent: true, opacity: 0.34, roughness: 0.08, metalness: 0.12
       });
-      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.026, 0.11, 28), glassMat);
-      glass.position.y = 0.055;
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.027, 0.115, 28), glassMat);
+      glass.position.y = 0.058;
+      glass.castShadow = true;
       group.add(glass);
 
-      // Juice volume
       const juice = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.0305, 0.0235, 0.085, 28),
-        new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.18 })
+        new THREE.CylinderGeometry(0.032, 0.024, 0.090, 28),
+        new THREE.MeshStandardMaterial({ color: juiceColor, roughness: 0.18 })
       );
-      juice.position.y = 0.048;
+      juice.position.y = 0.050;
+      juice.castShadow = true;
       group.add(juice);
       return group;
     }
 
-    function buildSceneForDish(title) {
+    function buildMeal(title = '') {
+      while (mealRoot.children.length) mealRoot.remove(mealRoot.children[0]);
       const t = title.toLowerCase();
-      const scene = new THREE.Scene();
 
       if (t.includes('batido')) {
-        const color = t.includes('fresa') || t.includes('mora') ? 0xe11d48 : (t.includes('guanábana') ? 0xf5f5f4 : 0xf59e0b);
-        const glass = buildOrangeJuiceGlass(color);
+        const color = t.includes('fresa') || t.includes('mora') ? 0xe11d48 : (t.includes('guanábana') ? 0xf3f4f6 : 0xf59e0b);
+        const glass = createOrangeJuiceGlass(color);
         glass.scale.setScalar(1.35);
-        scene.add(glass);
-      } else if (t.includes('café') || t.includes('cappuccino') || t.includes('infusion') || t.includes('chocolate')) {
-        const cup = buildCoffeeCup();
-        cup.scale.setScalar(1.45);
-        scene.add(cup);
-      } else {
-        // Full realistic meal: Ceramic plate with toast + coffee cup + orange juice
-        const plate = buildCeramicPlate(0.135);
-        plate.position.set(-0.04, 0, 0.02);
-        scene.add(plate);
-
-        const hasAvo = t.includes('aguacate') || t.includes('brunch');
-        const toast = buildToastWithTomato(hasAvo, !t.includes('atún'));
-        toast.position.set(-0.04, 0.002, 0.02);
-        toast.rotation.y = 0.18;
-        scene.add(toast);
-
-        const cup = buildCoffeeCup();
-        cup.position.set(0.13, 0, -0.05);
-        scene.add(cup);
-
-        const juice = buildOrangeJuiceGlass(0xf59e0b);
-        juice.position.set(0.14, 0, 0.07);
-        scene.add(juice);
-      }
-      return scene;
-    }
-
-    const texLoader = new THREE.TextureLoader();
-
-    function loadDishTexture(url) {
-      return new Promise((resolve) => {
-        if (!url) return resolve(null);
-        const image = new Image();
-        image.crossOrigin = 'anonymous';
-        image.onload = () => {
-          // Downscale to 512x512 so GLTFExporter builds a fast, lightweight .glb
-          const c = document.createElement('canvas');
-          c.width = 512; c.height = 512;
-          const ctx = c.getContext('2d');
-          const minSide = Math.min(image.width, image.height);
-          const sx = (image.width - minSide) / 2;
-          const sy = (image.height - minSide) / 2;
-          ctx.drawImage(image, sx, sy, minSide, minSide, 0, 0, 512, 512);
-          const tex = new THREE.CanvasTexture(c);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          resolve(tex);
-        };
-        image.onerror = () => resolve(null);
-        image.src = url;
-      });
-    }
-
-    window.loadProceduralDish3D = async function (title, imgUrl) {
-      const mv = document.getElementById('ar-model-viewer');
-      if (!mv) return;
-      const key = `${title}::${imgUrl || ''}`;
-
-      if (glbCache.has(key)) {
-        if (mv.src !== glbCache.get(key)) mv.src = glbCache.get(key);
+        mealRoot.add(glass);
         return;
       }
 
-      const scene = buildSceneForDish(title);
-      const dishTex = await loadDishTexture(imgUrl);
-      if (dishTex) {
-        // Place the real dish photo as a 3D ceramic-plated surface with clean circular UVs
-        const plate = buildCeramicPlate(0.145);
-        const photoDisc = new THREE.Mesh(
-          new THREE.CircleGeometry(0.112, 48),
-          new THREE.MeshStandardMaterial({ map: dishTex, roughness: 0.35, metalness: 0.04 })
-        );
-        photoDisc.rotation.x = -Math.PI / 2;
-        photoDisc.position.set(0, 0.011, 0);
+      // Full realistic 3D meal: White ceramic plate + toast with crushed tomato + coffee cup + orange juice
+      const plate = createCeramicPlate(0.145);
+      plate.position.set(-0.045, 0, 0.02);
+      mealRoot.add(plate);
 
-        const dishGroup = new THREE.Group();
-        dishGroup.add(plate);
-        dishGroup.add(photoDisc);
+      const hasAvo = t.includes('aguacate') || t.includes('brunch');
+      const toast = createToastWithTomato(hasAvo, !t.includes('atún'));
+      toast.position.set(-0.045, 0.002, 0.02);
+      toast.rotation.y = 0.2;
+      mealRoot.add(toast);
 
-        scene.clear();
-        scene.add(dishGroup);
+      const cup = createCoffeeCup();
+      cup.position.set(0.135, 0, -0.045);
+      mealRoot.add(cup);
 
-        // For Brunch / Desayunos, also keep the 3D coffee cup & orange juice beside the plate
-        const t = title.toLowerCase();
-        if (t.includes('brunch') || t.includes('desayuno con zumo')) {
-          dishGroup.position.set(-0.045, 0, 0.015);
-          const cup = buildCoffeeCup();
-          cup.position.set(0.135, 0, -0.045);
-          scene.add(cup);
-          const juice = buildOrangeJuiceGlass(0xf59e0b);
-          juice.position.set(0.145, 0, 0.07);
-          scene.add(juice);
-        }
+      const juice = createOrangeJuiceGlass(0xf59e0b);
+      juice.position.set(0.145, 0, 0.075);
+      mealRoot.add(juice);
+    }
+
+    // Touch / Pointer 360° Orbit & Pinch Zoom
+    let rotY = 0.35, rotX = 0.08, mealScale = 1.05, posX = 0, posZ = 0;
+    let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+
+    function getTouchDist(touches) {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!dragging || e.pointerType === 'touch') return;
+      rotY += (e.clientX - lastX) * 0.012;
+      rotX = Math.max(-0.35, Math.min(0.45, rotX + (e.clientY - lastY) * 0.008));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+
+    canvas.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        dragging = true;
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        dragging = false;
+        pinchDist = getTouchDist(e.touches);
       }
-      const exporter = new GLTFExporter();
-      exporter.parse(
-        scene,
-        (result) => {
-          const blob = new Blob([result], { type: 'model/gltf-binary' });
-          const url = URL.createObjectURL(blob);
-          glbCache.set(key, url);
-          mv.src = url;
-        },
-        (err) => console.error('GLB export error:', err),
-        { binary: true }
-      );
-    };
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && dragging) {
+        const x = e.touches[0].clientX;
+        const y = e.touches[0].clientY;
+        rotY += (x - lastX) * 0.014;
+        rotX = Math.max(-0.35, Math.min(0.45, rotX + (y - lastY) * 0.008));
+        lastX = x; lastY = y;
+      } else if (e.touches.length === 2) {
+        const d = getTouchDist(e.touches);
+        if (pinchDist > 0) {
+          mealScale = Math.max(0.6, Math.min(1.8, mealScale * (d / pinchDist)));
+        }
+        pinchDist = d;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => { dragging = false; pinchDist = 0; });
+
+    function resizeRenderer() {
+      const w = stageEl.clientWidth || 360;
+      const h = stageEl.clientHeight || 640;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener('resize', resizeRenderer);
+
+    window.resizeThreeAR = resizeRenderer;
+    window.setThreeARDish = (title) => buildMeal(title);
+    window.zoomThreeAR = (d) => { mealScale = Math.max(0.6, Math.min(1.8, mealScale + d)); };
+    window.nudgeThreeAR = (dx, dy) => { posX += dx * 0.0015; posZ += dy * 0.0015; };
+    window.recenterThreeAR = () => { rotY = 0.35; rotX = 0.08; mealScale = 1.05; posX = 0; posZ = 0; };
+
+    buildMeal('Brunch');
+    resizeRenderer();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!dragging && !document.getElementById('ar-state-stage').classList.contains('hidden')) {
+        rotY += 0.004;
+      }
+      mealRoot.rotation.y = rotY;
+      mealRoot.rotation.x = rotX;
+      mealRoot.scale.setScalar(mealScale);
+      mealRoot.position.set(posX, 0, posZ);
+      renderer.render(scene, camera);
+    }
+    animate();
   </script>
 </body>
 </html>
