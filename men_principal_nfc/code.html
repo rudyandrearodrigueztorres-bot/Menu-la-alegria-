@@ -678,7 +678,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- STATE 2 & 3B: LIVE AR CAMERA / INTERACTIVE 3D STAGE -->
       <div id="ar-state-stage" class="hidden relative w-full h-full max-w-md mx-auto bg-stone-950 overflow-hidden select-none" style="touch-action: none;">
         <!-- Live Rear Camera Feed -->
-        <video id="ar-camera-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+        <video id="ar-camera-video" autoplay playsinline muted class="hidden absolute inset-0 z-0 w-full h-full object-cover"></video>
 
         <!-- Studio / Table Fallback Background (when in 3D without camera) -->
         <div id="ar-studio-bg" class="hidden absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 50% 42%, #4a3728 0%, #1d1611 72%, #120d0a 100%);">
@@ -711,12 +711,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <!-- AR Stage: Official <model-viewer> with real .glb over Live Camera -->
-        <div id="modal-3d-stage" class="absolute inset-0 z-20 flex items-center justify-center overflow-hidden" style="touch-action: none;">
-          <div id="ar-mv-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="transform: translate(0px, 0px) scale(1);">
+        <!-- AR Stage: Official <model-viewer> over Live Camera -->
+        <div id="modal-3d-stage" class="absolute inset-0 z-20 flex items-center justify-center overflow-hidden pointer-events-auto" style="touch-action: none;">
+          <div id="ar-mv-wrapper" class="w-full h-full flex items-center justify-center transition-transform duration-150" style="transform: translate(0px, 0px) scale(1); position: relative; z-index: 25;">
             <model-viewer
               id="ar-model-viewer"
-              src="/models/desayuno-zumo.glb"
               alt="Modelo 3D del plato"
               camera-controls
               auto-rotate
@@ -724,8 +723,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               ar
               ar-modes="webxr scene-viewer quick-look"
               interaction-prompt="none"
-              style="width: 100%; height: 100%; background-color: transparent; --poster-color: transparent;">
+              loading="eager"
+              reveal="auto"
+              style="position: relative; z-index: 25; display: block; width: 100%; height: 100%; min-height: 320px; background-color: transparent; --poster-color: transparent;">
             </model-viewer>
+          </div>
+
+          <!-- Discreet 3D Model Loading / Error Status Pill -->
+          <div id="ar-glb-status" class="hidden absolute top-32 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-white font-body text-label-sm flex items-center gap-2 shadow-lg pointer-events-none max-w-[90%] text-center">
+            <span id="ar-glb-status-icon" class="material-symbols-outlined text-base text-[#D97706] animate-spin" aria-hidden="true">progress_activity</span>
+            <span id="ar-glb-status-text">Cargando modelo 3D...</span>
           </div>
         </div>
 
@@ -1122,10 +1129,54 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       if (typeof setLang === 'function') setLang(lang);
     }
 
+    const glbStatusEl = document.getElementById('ar-glb-status');
+    const glbStatusIcon = document.getElementById('ar-glb-status-icon');
+    const glbStatusText = document.getElementById('ar-glb-status-text');
+
+    function setGLBStatus(mode, msg) {
+      if (mode === 'hide') {
+        glbStatusEl.classList.add('hidden');
+        return;
+      }
+      glbStatusEl.classList.remove('hidden');
+      glbStatusText.textContent = msg;
+      if (mode === 'loading') {
+        glbStatusIcon.textContent = 'progress_activity';
+        glbStatusIcon.className = 'material-symbols-outlined text-base text-[#D97706] animate-spin';
+      } else {
+        glbStatusIcon.textContent = 'error';
+        glbStatusIcon.className = 'material-symbols-outlined text-base text-red-400';
+      }
+    }
+
+    mvEl.addEventListener('load', () => setGLBStatus('hide'));
+    mvEl.addEventListener('error', (e) => {
+      const detail = e && e.detail ? (e.detail.type || e.detail.message || 'Error de red/CORS') : 'No se pudo cargar el .glb';
+      setGLBStatus('error', `${arLang === 'en' ? '3D load error' : 'Error al cargar 3D'}: ${detail}`);
+    });
+
+    function mountModelInVisibleStage() {
+      const url = current3DItem.glbUrl || DEFAULT_GLB_URL;
+      setGLBStatus('loading', arLang === 'en' ? 'Loading 3D model...' : 'Cargando modelo 3D...');
+      if (!customElements.get('model-viewer')) {
+        setGLBStatus('error', arLang === 'en' ? '3D viewer script not loaded' : 'Visor 3D (@google/model-viewer) no registrado');
+        return;
+      }
+      requestAnimationFrame(() => {
+        // Assign src only when stage is visible so WebGL initializes with real viewport dimensions
+        mvEl.removeAttribute('src');
+        mvEl.setAttribute('src', url);
+        window.dispatchEvent(new Event('resize'));
+      });
+    }
+
     function showARState(state) {
       document.getElementById('ar-state-permission').classList.toggle('hidden', state !== 'permission');
       document.getElementById('ar-state-stage').classList.toggle('hidden', state !== 'stage');
       document.getElementById('ar-state-denied').classList.toggle('hidden', state !== 'denied');
+      if (state === 'stage') {
+        mountModelInVisibleStage();
+      }
     }
 
     function zoom3DModal(delta) {
@@ -1197,7 +1248,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       current3DItem = { title, price, numericPrice, glbUrl };
       recenterARDish();
 
-      mvEl.src = glbUrl;
       mvEl.alt = title;
 
       setARLang(document.documentElement.lang === 'en' ? 'en' : 'es');
