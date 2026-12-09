@@ -5,6 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cafetería La Alegría — Carta Digital NFC</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Interactive Photo Viewer Modal -->
+  <div id="photo-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)closePhotoModal()" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex flex-col justify-between p-4 select-none">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between gap-2 text-white">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="pm-icon" class="text-xl shrink-0">🥐</span>
+        <div class="min-w-0">
+          <h3 id="pm-title" class="font-headline text-base font-bold truncate">Desayuno con Zumo</h3>
+          <p id="pm-price" class="text-xs text-[#FFB77D] font-semibold tabular-nums">4,40 €</p>
+        </div>
+      </div>
+      <button type="button" onclick="closePhotoModal()" aria-label="Cerrar" class="w-10 h-10 rounded-full bg-white/15 text-white text-lg flex items-center justify-center shrink-0">✕</button>
+    </header>
+
+    <!-- Interactive Zoom / Pan Stage -->
+    <div id="pm-stage" class="relative flex-1 my-3 rounded-2xl overflow-hidden flex items-center justify-center bg-black/40" style="touch-action: none;">
+      <img id="pm-img" src="" alt="Foto del plato" class="max-w-full max-h-full rounded-2xl object-contain shadow-2xl transition-transform duration-100 cursor-grab active:cursor-grabbing" style="transform: translate(0px, 0px) scale(1); will-change: transform;">
+      <span id="pm-hint" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-black/65 text-white/90 text-[11px] pointer-events-none whitespace-nowrap">
+        🔍 Toca dos veces, pellizca o arrastra la foto
+      </span>
+    </div>
+
+    <!-- Bottom Controls + Description -->
+    <footer class="bg-white/95 text-espresso-ink rounded-2xl p-3.5 shadow-2xl flex flex-col gap-2.5 max-w-md w-full mx-auto">
+      <p id="pm-desc" class="text-xs text-[#5A4E47] leading-relaxed"></p>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="zoomPhoto(-0.25)" aria-label="Alejar" class="w-9 h-9 rounded-full bg-[#EFE7DE] text-espresso-ink font-bold text-base flex items-center justify-center">−</button>
+          <span id="pm-zoom-label" class="text-xs font-semibold tabular-nums w-10 text-center">100%</span>
+          <button type="button" onclick="zoomPhoto(0.25)" aria-label="Acercar" class="w-9 h-9 rounded-full bg-[#EFE7DE] text-espresso-ink font-bold text-base flex items-center justify-center">+</button>
+          <button type="button" onclick="resetPhoto()" aria-label="Restablecer" class="px-2.5 h-9 rounded-full bg-[#EFE7DE] text-espresso-ink text-xs font-semibold">Reset</button>
+        </div>
+        <button id="pm-add-btn" type="button" onclick="addFromPhotoModal()" class="px-4 h-9 rounded-full bg-roasted-coffee text-white text-xs font-semibold shrink-0">
+          + Añadir
+        </button>
+      </div>
+    </footer>
+  </div>
+
   <script>
     tailwind.config = {
       theme: {
@@ -118,7 +157,7 @@
                 <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
                 <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
               </div>
-              <button type="button" onclick="addToOrder('Desayuno con Zumo', 4.40)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Desayuno con Zumo', 4.40)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -136,7 +175,7 @@
                 <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
                 <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
               </div>
-              <button type="button" onclick="addToOrder('Desayuno sin Zumo', 3.40)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Desayuno sin Zumo', 3.40)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -155,7 +194,7 @@
             </div>
             <p data-i18n="b_cafe_d" class="text-xs text-[#5A4E47] mt-1">Expresso, Solo, Americano, Cortado, Descafeinado máquina, Descafeinado sobre.</p>
             <div class="flex justify-end mt-2">
-              <button type="button" onclick="addToOrder('Café', 1.90)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Café', 1.90)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -170,7 +209,7 @@
             <p data-i18n="b_capp_d" class="text-xs text-[#5A4E47] mt-1">Cappuccino con crema de leche y cacao (3,00 €) o Café Bombón con leche condensada (2,70 €).</p>
             <div class="flex items-center justify-between mt-2">
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
-              <button type="button" onclick="addToOrder('Cappuccino', 3.00)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Cappuccino', 3.00)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -184,7 +223,7 @@
             </div>
             <p data-i18n="b_inf_d" class="text-xs text-[#5A4E47] mt-1">Manzanilla, Té verde, Té rojo, Té Negro, Menta poleo, Tila.</p>
             <div class="flex justify-end mt-2">
-              <button type="button" onclick="addToOrder('Infusiones', 1.80)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Infusiones', 1.80)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -198,7 +237,7 @@
             </div>
             <p data-i18n="b_infesp_d" class="text-xs text-[#5A4E47] mt-1">Rooibos Tropical, Té Rojo Pu-erh mañana, Té Negro Chai, Té verde con hierbabuena, Frutos del bosque, Té negro inglés.</p>
             <div class="flex justify-end mt-2">
-              <button type="button" onclick="addToOrder('Infusiones Especiales', 2.50)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Infusiones Especiales', 2.50)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -213,7 +252,7 @@
             <p data-i18n="b_choc_d" class="text-xs text-[#5A4E47] mt-1">Chocolate caliente tradicional a la taza.</p>
             <div class="flex items-center justify-between mt-2">
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_dairy">Lácteos</span>
-              <button type="button" onclick="addToOrder('Chocolate', 2.70)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Chocolate', 2.70)" aria-label="Añadir" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -233,7 +272,7 @@
             <p data-i18n="s_jamon_d" class="text-xs text-[#5A4E47] mt-1">Pan crujiente con tomate natural rallado, AOVE y jamón serrano.</p>
             <div class="flex items-center justify-between mt-2">
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
-              <button type="button" onclick="addToOrder('Tostada de Jamón Serrano', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Tostada de Jamón Serrano', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -248,7 +287,7 @@
             <p data-i18n="s_pavo_d" class="text-xs text-[#5A4E47] mt-1">Tomate natural triturado, aceite de oliva y jamón de pavo.</p>
             <div class="flex items-center justify-between mt-2">
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
-              <button type="button" onclick="addToOrder('Tostada de Tomate y Jamón de Pavo', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Tostada de Tomate y Jamón de Pavo', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -263,7 +302,7 @@
             <p data-i18n="s_atun_d" class="text-xs text-[#5A4E47] mt-1">Aguacate laminado, atún claro y aceite de oliva sobre pan artesano.</p>
             <div class="flex items-center justify-between mt-2">
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_fish">Gluten · Pescado</span>
-              <button type="button" onclick="addToOrder('Tostada de Atún y Aguacate', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Tostada de Atún y Aguacate', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -278,7 +317,7 @@
             <p data-i18n="s_salmon_d" class="text-xs text-[#5A4E47] mt-1">Salmón ahumado sobre pan tostado artesanal.</p>
             <div class="flex items-center justify-between mt-2">
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_fish">Gluten · Pescado</span>
-              <button type="button" onclick="addToOrder('Tostada de Salmón', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
+              <button type="button" onclick="event.stopPropagation(); addToOrder('Tostada de Salmón', 5.50)" class="w-8 h-8 rounded-full bg-roasted-coffee text-white font-bold flex items-center justify-center">+</button>
             </div>
           </div>
         </article>
@@ -403,7 +442,7 @@
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold">Gluten</span>
               <span class="px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E] text-[10px] font-semibold" data-i18n="alg_egg">Huevo</span>
             </div>
-            <button type="button" onclick="addToOrder('Brunch La Alegría', 7.90)" class="px-4 py-1.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold flex items-center gap-1">
+            <button type="button" onclick="event.stopPropagation(); addToOrder('Brunch La Alegría', 7.90)" class="px-4 py-1.5 rounded-full bg-roasted-coffee text-white text-xs font-semibold flex items-center gap-1">
               <span>+</span><span data-i18n="add_btn">Añadir</span>
             </button>
           </div>
@@ -598,6 +637,156 @@
       document.getElementById('order-count').textContent = '0';
       document.getElementById('order-total').textContent = '0,00 €';
     }
+
+    let pmScale = 1, pmX = 0, pmY = 0, pmDragging = false, pmStartX = 0, pmStartY = 0, pmPinch = 0, pmLastTap = 0;
+    let pmCurrent = { name: '', priceNum: 0 };
+
+    const pmStage = document.getElementById('pm-stage');
+    const pmImg = document.getElementById('pm-img');
+
+    function applyPhotoTransform() {
+      pmImg.style.transform = `translate(${pmX}px, ${pmY}px) scale(${pmScale})`;
+      document.getElementById('pm-zoom-label').textContent = `${Math.round(pmScale * 100)}%`;
+    }
+
+    function zoomPhoto(delta) {
+      pmScale = Math.min(3, Math.max(0.8, pmScale + delta));
+      if (pmScale <= 1) { pmX = 0; pmY = 0; }
+      applyPhotoTransform();
+    }
+
+    function resetPhoto() {
+      pmScale = 1; pmX = 0; pmY = 0;
+      applyPhotoTransform();
+    }
+
+    function openPhotoModal({ icon, title, priceText, desc, imgSrc, priceNum }) {
+      pmCurrent = { name: title, priceNum: priceNum || 0 };
+      resetPhoto();
+      document.getElementById('pm-icon').textContent = icon || '🍽️';
+      document.getElementById('pm-title').textContent = title;
+      document.getElementById('pm-price').textContent = priceText || '';
+      document.getElementById('pm-desc').textContent = desc || '';
+      document.getElementById('pm-hint').textContent =
+        document.documentElement.lang === 'en'
+          ? '🔍 Double-tap, pinch or drag photo'
+          : '🔍 Toca dos veces, pellizca o arrastra la foto';
+      const addBtn = document.getElementById('pm-add-btn');
+      if (priceNum > 0) {
+        addBtn.classList.remove('hidden');
+        addBtn.textContent = document.documentElement.lang === 'en' ? '+ Add' : '+ Añadir';
+      } else {
+        addBtn.classList.add('hidden');
+      }
+      pmImg.src = imgSrc;
+      pmImg.alt = title;
+      document.getElementById('photo-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoModal() {
+      document.getElementById('photo-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function addFromPhotoModal() {
+      if (pmCurrent.priceNum > 0) addToOrder(pmCurrent.name, pmCurrent.priceNum);
+      closePhotoModal();
+    }
+
+    // Mouse drag
+    pmStage.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      pmDragging = true; pmStartX = e.clientX - pmX; pmStartY = e.clientY - pmY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!pmDragging || e.pointerType === 'touch') return;
+      pmX = e.clientX - pmStartX; pmY = e.clientY - pmStartY;
+      applyPhotoTransform();
+    });
+    window.addEventListener('pointerup', () => { pmDragging = false; });
+
+    // Double click to toggle 2x zoom
+    pmStage.addEventListener('dblclick', () => {
+      if (pmScale > 1.2) resetPhoto(); else { pmScale = 2; applyPhotoTransform(); }
+    });
+
+    // Touch drag + pinch-to-zoom + double-tap
+    pmStage.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        const now = Date.now();
+        if (now - pmLastTap < 280) {
+          if (pmScale > 1.2) resetPhoto(); else { pmScale = 2; applyPhotoTransform(); }
+        }
+        pmLastTap = now;
+        pmDragging = true;
+        pmStartX = e.touches[0].clientX - pmX;
+        pmStartY = e.touches[0].clientY - pmY;
+      } else if (e.touches.length === 2) {
+        pmDragging = false;
+        pmPinch = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+      }
+    }, { passive: true });
+
+    pmStage.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (e.touches.length === 1 && pmDragging) {
+        pmX = e.touches[0].clientX - pmStartX;
+        pmY = e.touches[0].clientY - pmStartY;
+        applyPhotoTransform();
+      } else if (e.touches.length === 2) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        if (pmPinch > 0) {
+          pmScale = Math.min(3, Math.max(0.8, pmScale * (d / pmPinch)));
+          applyPhotoTransform();
+        }
+        pmPinch = d;
+      }
+    }, { passive: false });
+
+    pmStage.addEventListener('touchend', () => { pmDragging = false; pmPinch = 0; });
+
+    // Attach interactive photo click to every dish card & smoothie pill
+    document.querySelectorAll('.dish-card').forEach(card => {
+      card.classList.add('cursor-pointer', 'active:scale-[0.99]', 'transition-transform');
+      card.addEventListener('click', () => {
+        const sectionImg = card.closest('section')?.querySelector('img')?.getAttribute('src') || '../brunch_la_alegr_a/screen.jpeg';
+        const cardImg = card.querySelector('img')?.getAttribute('src') || sectionImg;
+        const h3 = card.querySelector('h3');
+        const spans = card.querySelectorAll('span');
+        const icon = h3 ? (h3.querySelector('span')?.textContent || '🍽️') : (spans[0]?.textContent || '🥪');
+        const title = h3 ? (h3.querySelectorAll('span')[1]?.textContent || h3.textContent) : (spans[1]?.textContent || card.textContent.trim());
+        const priceEl = card.querySelector('.text-roasted-coffee');
+        const priceText = priceEl ? priceEl.textContent.trim() : '';
+        const mPrice = priceText.match(/(\d+,\d{2})/);
+        const priceNum = mPrice ? parseFloat(mPrice[1].replace(',', '.')) : 0;
+        const desc = card.querySelector('p')?.textContent.trim() || '';
+        openPhotoModal({ icon, title, priceText, desc, imgSrc: cardImg, priceNum });
+      });
+    });
+
+    document.querySelectorAll('#sec-batidos .flex-wrap span.rounded-full').forEach(pill => {
+      pill.classList.add('cursor-pointer', 'hover:bg-[#EFE7DE]', 'transition-colors');
+      pill.addEventListener('click', () => {
+        const icon = pill.querySelector('span')?.textContent || '🥤';
+        const flavor = pill.textContent.replace(icon, '').trim();
+        const prefix = document.documentElement.lang === 'en' ? 'Natural Smoothie:' : 'Batido natural de';
+        openPhotoModal({
+          icon,
+          title: `${prefix} ${flavor}`,
+          priceText: document.documentElement.lang === 'en' ? 'Ask staff' : 'Fruta natural',
+          desc: document.documentElement.lang === 'en' ? 'Freshly blended natural tropical fruit.' : 'Batido recién preparado con fruta natural.',
+          imgSrc: '../batidos_de_fruta_natural/screen.jpeg',
+          priceNum: 0
+        });
+      });
+    });
   </script>
 </body>
 </html>
